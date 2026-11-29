@@ -30,8 +30,10 @@ from pathlib import Path
 import yaml
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
+from src.serving import phase3_routes
 from src.serving.model_loader import ModelStore
 from src.serving.schemas import (
     ArtifactManifest,
@@ -94,6 +96,10 @@ async def lifespan(app: FastAPI):
     model_store.load_all()
     model_store.set_canary_ratio(canary_ratio)
 
+    # Phase 3: make sure the versioned Bloom's model has a Production version (background).
+    if os.getenv("QC_PHASE3_BOOTSTRAP", "1") == "1":
+        phase3_routes.bootstrap_async()
+
     logger.info("QuestionCraft API ready — models loaded in %.2fs", model_store.load_time)
     yield
     logger.info("QuestionCraft API shutting down.")
@@ -113,6 +119,21 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+app.include_router(phase3_routes.router)
+app.mount("/static", StaticFiles(directory=str(phase3_routes.STATIC)), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse("/dashboard")
+
+
+@app.get("/dashboard", include_in_schema=False)
+async def dashboard():
+    """Phase 3 MLOps dashboard (pipeline, drift, versions, paper, governance)."""
+    return phase3_routes.dashboard_response()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -264,6 +285,8 @@ async def prometheus_metrics():
             f"questioncraft_uptime_seconds {uptime:.2f}",
         ]
     )
+
+    lines.extend(phase3_routes.prometheus_lines())
 
     # Prometheus text exposition format (must be plain text, not a JSON-encoded string)
     return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
