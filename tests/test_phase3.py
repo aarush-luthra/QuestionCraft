@@ -251,3 +251,111 @@ def test_phase3_api(phase3_env, monkeypatch):
         assert client.get("/phase3/governance").json()["audit"]["verify"]["valid"]
         p2 = client.get("/phase3/phase2").json()
         assert p2["registered"] == 3 and p2["proof"]["cicd"]["tests"]["tests_passed"] == 53
+
+
+@pytest.mark.parametrize("mode", ["temporal", "label_shift"])
+def test_temporal_and_label_shift_drift_modes(phase3_env, mode):
+    from src.phase3 import drift
+
+    r = drift.run(mode, 0.7, seed=42)
+    assert r["status"] in ("warning", "drift")
+    assert any(r["signals"].values())
+    assert r["recommendation"]["action"] != "none"
+
+
+def test_drift_severity_increases_psi(phase3_env):
+    from src.phase3 import drift
+
+    low = drift.run("scenario", 0.1, seed=42)
+    high = drift.run("scenario", 0.8, seed=42)
+    max_psi_low = max(f["psi"] for f in low["features"])
+    max_psi_high = max(f["psi"] for f in high["features"])
+    assert max_psi_high > max_psi_low
+    assert high["drift_share"] >= low["drift_share"]
+
+
+def test_model_artifact_tamper_detection(phase3_env):
+    from src.phase3 import audit, versioning
+
+    prod = versioning.version_in("Production")
+    assert prod is not None
+    pkl = versioning._artifact_dir(prod["version"]) / "model.pkl"
+    original = pkl.read_bytes()
+    try:
+        pkl.write_bytes(original + b"\x00CORRUPT")
+        versioning._MODEL_CACHE.clear()
+        with pytest.raises(RuntimeError, match="integrity check failed"):
+            versioning.load_version(prod["version"])
+        events = audit.read_all()
+        assert any(e["event"] == "model.integrity_failure" for e in events)
+    finally:
+        pkl.write_bytes(original)
+        versioning._MODEL_CACHE.clear()
+
+
+def test_live_buffer_drift_detection(phase3_env):
+    from src.phase3 import drift
+
+    saved = list(drift.LIVE_BUFFER)
+    drift.LIVE_BUFFER.clear()
+    try:
+        with pytest.raises(ValueError, match="Window too small"):
+            drift.run("live", 1.0, seed=42)
+
+        sample_questions = [
+            "Explain the role of a model registry in MLOps pipelines.",
+            "Compare feature stores and data warehouses for ML serving.",
+            "Design a canary rollout strategy for a classification API.",
+            "Analyze how concept drift differs from covariate shift.",
+            "Evaluate Prometheus metrics for monitoring inference latency.",
+            "Describe how DVC versions datasets alongside git commits.",
+            "Summarize the differences between L1 and L6 Bloom levels.",
+            "Calculate the population stability index for two distributions.",
+            "Justify why human approval is needed before releasing exam papers.",
+            "Implement a reproducible train-test split without data leakage.",
+            "Discuss tamper-evident hash chaining in governance audit logs.",
+            "Propose an alerting threshold for out-of-vocabulary rate spikes.",
+        ]
+        drift.LIVE_BUFFER.extend(sample_questions)
+        res = drift.run("live", 1.0, seed=42)
+        assert res["mode"] == "live"
+        assert res["window_rows"] == 12
+        assert len(res["features"]) > 0
+        assert "prediction" in res
+    finally:
+        drift.LIVE_BUFFER.clear()
+        drift.LIVE_BUFFER.extend(saved)
+
+
+def test_paper_novelty_flags_exact_past_question_and_model_card(phase3_env):
+    from src.phase3 import paper, versioning
+    from src.phase3.corpus import mlops_past_questions
+
+    past_q = mlops_past_questions()[0]
+    candidate = {
+        "id": "test-exact-past",
+        "blueprint": "test-bp",
+        "question": past_q["question"],
+        "marks": 4,
+        "bt": 2,
+        "co": "CO1",
+        "unit": 1,
+        "topic": "test",
+        "domain": "",
+        "scenario": False,
+    }
+    scored, _ = paper._score([candidate])
+    assert scored[0]["novelty"]["max_similarity"] >= 0.99
+
+    prod = versioning.version_in("Production")
+    card = versioning.model_card(prod["version"])
+    assert card is not None
+    for key in (
+        "intended_use",
+        "out_of_scope",
+        "training_data",
+        "evaluation",
+        "limitations",
+        "owners",
+    ):
+        assert key in card
