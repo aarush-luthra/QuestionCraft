@@ -1,11 +1,13 @@
 {
-  "paper_id": "CIE-2-20261128-081732-s7",
+  "paper_id": "CIE-2-20261129-083117-s7",
   "status": "approved",
+  "format": "cie",
+  "layout": null,
   "header": {
     "institution": "RV College of Engineering",
     "department": "Department of Artificial Intelligence and Machine Learning",
     "test": "Test - II",
-    "date": "16/12/2026",
+    "date": "29/11/2026",
     "semester": "V",
     "program": "UG",
     "max_marks": 50,
@@ -24,9 +26,10 @@
       "unit": 4,
       "topic": "kinds of drift",
       "blueprint": "u4-drift-types",
+      "family": "drift-causes",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.2009,
+        "max_similarity": 0.211,
         "closest_past_id": "RVCE-AI254TA-SEE-B22-1_1",
         "closest_past_question": "What is concept drift, and how does it affect machine learning models?",
         "closest_past_exam": "SEE Feb/Mar 2025"
@@ -45,13 +48,14 @@
       "marks": 6,
       "bt": 4,
       "bt_name": "Analyze",
-      "co": "CO3",
-      "unit": 3,
+      "co": "CO4",
+      "unit": 4,
       "topic": "scaling in a scenario",
-      "blueprint": "u3-scenario-scale",
+      "blueprint": "u4-scenario-scale",
+      "family": "u4-scenario-scale",
       "domain": "pharmacy",
       "novelty": {
-        "max_similarity": 0.0864,
+        "max_similarity": 0.0891,
         "closest_past_id": "RVCE-AI254TA-CIE2-B23-3b",
         "closest_past_question": "\"For batch scoring, scaling deployments can be more complex.\" Analyse the statement and discuss the two types of strategies to distribute the computation.",
         "closest_past_exam": "Test 2"
@@ -70,13 +74,14 @@
       "marks": 4,
       "bt": 3,
       "bt_name": "Apply",
-      "co": "CO3",
-      "unit": 3,
+      "co": "CO4",
+      "unit": 4,
       "topic": "autoscaling model servers",
-      "blueprint": "u3-k8s-autoscale",
+      "blueprint": "u4-k8s-autoscale",
+      "family": "u4-k8s-autoscale",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.0568,
+        "max_similarity": 0.0584,
         "closest_past_id": "RVCE-AI254TA-CIE3-B23-3a",
         "closest_past_question": "Mention the two sources of feedback data in deployed ML models.",
         "closest_past_exam": "Improvement Test"
@@ -99,9 +104,10 @@
       "unit": 4,
       "topic": "drift that should not trigger retraining",
       "blueprint": "u4-not-every-drift",
+      "family": "drift-investigation",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.0462,
+        "max_similarity": 0.0446,
         "closest_past_id": "RVCE-AI254TA-CIE2-B23-5",
         "closest_past_question": "A smart-city project deploys an ML-based traffic prediction system that uses live sensor data, historical traffic flow, and weather conditions to optimize signal timings and reduce congestion. The model is developed in a controlled environment and then pushed to production using MLOps practices such as automated data pipelines, model validation, deployment workflows, and real-time monitoring. Examine the risks involved when migrating this ML system from development to production, focusing on data reliability issues, model drift, integration with IoT devices, latency challenges, and security threats. Justify the importance of selecting a suitable runtime environment to ensure low-latency, scalable, and reproducible ML operations.",
         "closest_past_exam": "Test 2"
@@ -116,25 +122,26 @@
     },
     {
       "no": "3a",
-      "question": "An ed-tech platform notices that an automated short-answer scoring model has become less reliable since the syllabus is revised and new question prompts are introduced. Analyse which kinds of drift are likely to be involved, explain how each would be detected from the monitoring data, and decide whether retraining alone will fix the problem.",
+      "question": "Attackers are targeting an hourly grid-load forecasting model at a state electricity distribution company. Analyse how adversarial inputs and data poisoning could affect it, and propose a safeguard for each threat.",
       "marks": 6,
       "bt": 4,
       "bt_name": "Analyze",
-      "co": "CO4",
-      "unit": 4,
-      "topic": "drift investigation in a scenario",
-      "blueprint": "u4-scenario-drift",
-      "domain": "edtech",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "attacks in a scenario",
+      "blueprint": "u3-scenario-attacks",
+      "family": "adversarial",
+      "domain": "grid",
       "novelty": {
-        "max_similarity": 0.0298,
-        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
-        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
-        "closest_past_exam": "Test 1"
+        "max_similarity": 0.0894,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-6b",
+        "closest_past_question": "Explain machine learning security with emphasis on adversarial and data poisoning attacks. How can MLOps mitigate these risks?",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
       },
       "model_check": {
         "model_version": 3,
         "predicted_bt": 4,
-        "confidence": 0.8168,
+        "confidence": 0.4287,
         "agrees": true,
         "exact": true
       }
@@ -149,9 +156,10 @@
       "unit": 4,
       "topic": "monitoring signals",
       "blueprint": "u4-observability-signals",
+      "family": "monitoring-signals",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.05,
+        "max_similarity": 0.0452,
         "closest_past_id": "RVCE-AI254TA-SEE-B22-1_4",
         "closest_past_question": "What are the key benefits of offering ML models as a service?",
         "closest_past_exam": "SEE Feb/Mar 2025"
@@ -170,13 +178,14 @@
       "marks": 5,
       "bt": 2,
       "bt_name": "Understand",
-      "co": "CO3",
-      "unit": 3,
+      "co": "CO4",
+      "unit": 4,
       "topic": "model packaging",
-      "blueprint": "u3-model-packaging",
+      "blueprint": "u4-model-packaging",
+      "family": "artifact",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.0772,
+        "max_similarity": 0.0753,
         "closest_past_id": "RVCE-AI254TA-CIE3-B22-5a",
         "closest_past_question": "Considering a pharmaceutical ML model that has to be deployed in the US, discuss the quality guidelines established by GxP.",
         "closest_past_exam": "Improvement CIE"
@@ -199,9 +208,10 @@
       "unit": 2,
       "topic": "feature stores",
       "blueprint": "u2-feature-store",
+      "family": "feature-store",
       "domain": null,
       "novelty": {
-        "max_similarity": 0.0571,
+        "max_similarity": 0.045,
         "closest_past_id": "RVCE-AI254TA-CIE2-B22-A4",
         "closest_past_question": "Give any two needs for feature selection.",
         "closest_past_exam": "CIE 2"
@@ -216,25 +226,26 @@
     },
     {
       "no": "5",
-      "question": "A motor-insurance company is building a claim-triage model that routes claims to fast-track or investigation using claim forms, garage estimates and photographs of the damage. Analyse the data-quality, labelling and representativeness problems the team is likely to face, and propose how each would be caught before training.",
+      "question": "An ed-tech platform has retrained an automated short-answer scoring model and must release it while teachers who moderate the scores keep using the current version. Note that scores are returned in batches every night. Analyse which release strategy suits this setting and design the step-by-step cut-over, including the signal that would trigger a rollback.",
       "marks": 10,
       "bt": 4,
       "bt_name": "Analyze",
-      "co": "CO2",
-      "unit": 2,
-      "topic": "data constraints in a scenario",
-      "blueprint": "u2-scenario-data",
-      "domain": "insurance",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "release plan in a scenario",
+      "blueprint": "u4-scenario-release",
+      "family": "u4-scenario-release",
+      "domain": "edtech",
       "novelty": {
-        "max_similarity": 0.0268,
-        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
-        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
-        "closest_past_exam": "Test 1"
+        "max_similarity": 0.0196,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-3b",
+        "closest_past_question": "\"For batch scoring, scaling deployments can be more complex.\" Analyse the statement and discuss the two types of strategies to distribute the computation.",
+        "closest_past_exam": "Test 2"
       },
       "model_check": {
         "model_version": 3,
         "predicted_bt": 4,
-        "confidence": 0.5531,
+        "confidence": 0.5792,
         "agrees": true,
         "exact": true
       }
@@ -242,21 +253,22 @@
   ],
   "analytics": {
     "total_marks": 50,
+    "printed_marks": 50,
     "marks_by_bt": {
       "L2": 18,
       "L3": 4,
       "L4": 28
     },
     "marks_by_co": {
-      "CO2": 15,
-      "CO3": 15,
-      "CO4": 20
+      "CO2": 5,
+      "CO3": 6,
+      "CO4": 39
     },
     "higher_order_marks": 32,
-    "max_past_similarity": 0.2009,
+    "max_past_similarity": 0.211,
     "model_agreement": 9,
     "needs_review": [],
-    "candidates_considered": 148,
+    "candidates_considered": 258,
     "rejected_as_too_similar": 7,
     "rejected_examples": [
       {
@@ -267,26 +279,26 @@
       },
       {
         "question": "Explain the difference between batch and real-time model deployment with suitable examples.",
-        "similarity": 0.8084,
+        "similarity": 0.8181,
         "closest_past_question": "Explain the difference between batch and real-time model deployment with examples.",
         "closest_past_exam": "SEE Feb/Mar 2025"
       },
       {
         "question": "Explain the feedback loop in MLOps and describe its stages in improving model performance.",
-        "similarity": 0.7705,
+        "similarity": 0.7741,
         "closest_past_question": "Explain the feedback loop in MLOps. Describe its stages and role in improving model performance over time.",
         "closest_past_exam": "Improvement Test"
       }
     ],
-    "objective": 21.389
+    "objective": 21.401
   },
   "provenance": {
     "exam": "CIE-2",
     "seed": 7,
-    "generated_at": "2026-11-28T08:17:32+00:00",
+    "generated_at": "2026-11-29T08:31:17+00:00",
     "model": "questioncraft_cie_bloom_classifier",
     "model_version": 3,
-    "blueprint_hash": "e85a42f3844ae414e1b275cee28776bf",
+    "blueprint_hash": "5701b1cf3ed99cc898fe5cd2a5b0e1fb",
     "past_paper_count": 118,
     "novelty_threshold": 0.45,
     "solver": "scipy.optimize.milp (HiGHS)"
@@ -295,6 +307,6 @@
     "decision": "approve",
     "role": "course-coordinator",
     "note": "Checked wording, marks and CO mapping against the syllabus.",
-    "ts": "2026-11-28T08:17:32+00:00"
+    "ts": "2026-11-29T08:31:17+00:00"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "paper_id": "SEE-2023-20261129-053055-s7",
+  "paper_id": "SEE-2023-20261129-083120-s7",
   "status": "draft",
   "format": "see-2023",
   "layout": {
@@ -1037,7 +1037,7 @@
   "provenance": {
     "exam": "SEE-2023",
     "seed": 7,
-    "generated_at": "2026-11-29T05:30:55+00:00",
+    "generated_at": "2026-11-29T08:31:20+00:00",
     "model": "questioncraft_cie_bloom_classifier",
     "model_version": 3,
     "blueprint_hash": "5701b1cf3ed99cc898fe5cd2a5b0e1fb",
