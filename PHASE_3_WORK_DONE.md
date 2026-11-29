@@ -19,6 +19,36 @@ python scripts/monitoring_stack.py all   # API :8000 · MLflow :5000 · TensorBo
 
 Prometheus and Grafana run from their official Windows builds in `../tools` (override with `QC_TOOLS_DIR`), using the configs in `monitoring/local/`. Grafana opens straight to the QuestionCraft dashboard, including the 4 drift panels, as an anonymous viewer (admin login: admin / questioncraft). `docker compose up -d` still works where Docker is available. The dashboard header shows each service as live or off and links to it.
 
+## Sign-in, roles and deployment
+
+**Who may do what.** Governance actions on the dashboard and API need a signed-in user with the right role (from the RACI):
+
+| Action | Allowed roles |
+|---|---|
+| Promote / roll back a model | Course coordinator, Head of department |
+| Approve / reject a paper | Course coordinator, Head of department |
+| Train and register a model | ML engineer |
+| Draft a paper, run drift checks | Anyone (a signed-in setter is recorded as the author) |
+
+* Passwords are stored only as PBKDF2-SHA256 hashes in `configs/phase3_users.yaml` (git-ignored). Sessions are HMAC-signed HttpOnly cookies, valid for 8 hours. Repeated wrong passwords lock the account for a minute, and cross-site requests are refused.
+* `python scripts/manage_users.py --seed-demo` creates four demo users. Their passwords go to `configs/phase3_demo_logins.local.txt`, which is git-ignored. Use `--add` for real users.
+* The audit log records the signed-in user and their real role. After every entry the chain head is **anchored in MLflow** (experiment `questioncraft_audit_anchor`, one immutable run per entry), so a rewritten or truncated log is detected even if its own hashes were recomputed.
+
+**CIE portions are chosen by the teacher.** CIE 1/2/3 no longer have fixed units: the dashboard's *Units in this test* picker (or `"units": [3, 4]` in the API) sets them per paper, and every combination of the five units produces a valid paper. The config values are only defaults.
+
+**Continuous deployment (`.github/workflows/cd.yml`).** On every push to `main` or a `v*` tag:
+1. Build the production image, then smoke-test it: health, Phase 3 bootstrap, Phase 2 registry restored, dashboard, anonymous promote refused.
+2. Push it to `ghcr.io/<owner>/questioncraft` (tags `sha-…`, `latest`, version).
+3. Deploy the same Dockerfile to a Hugging Face Docker Space for a public URL.
+
+One-time setup for step 3, in GitHub → Settings → Secrets and variables → Actions:
+* Variable `HF_SPACE`, e.g. `your-hf-username/questioncraft`.
+* Secret `HF_TOKEN`: a Hugging Face token with write access.
+* Secret `QC_PHASE3_USERS`: the output of `python scripts/manage_users.py --export` (hashes only).
+* Secret `QC_AUTH_SECRET` (optional): any long random string, so sign-ins survive restarts.
+
+If `HF_SPACE` is unset, CD still publishes the image and skips the Space step. The container runs as a non-root user (uid 1000) and restores the Phase 2 registry at startup.
+
 ## SEE papers (semester end exam) and syllabus-based questions
 
 The generator now produces **SEE papers in both real AI254TA layouts**, chosen from the dashboard's *Test* menu (with an *Exam session* field) or via `POST /phase3/papers/generate {"exam": "SEE-2023" | "SEE-2022", "session": "..."}`:

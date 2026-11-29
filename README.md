@@ -606,6 +606,7 @@ python scripts/run_phase3_demo.py --reset   # full walkthrough in the terminal (
 python scripts/serve.py                     # dashboard at http://127.0.0.1:8000/dashboard
 python scripts/monitoring_stack.py all      # + MLflow, TensorBoard, Prometheus, Grafana (no Docker)
 python scripts/import_phase2_registry.py    # exact Phase 2 registry (difficulty, Bloom's, CT) into the same MLflow store
+python scripts/manage_users.py --seed-demo  # demo users for dashboard sign-in (passwords in configs/*.local.txt)
 pytest tests/test_phase3.py                 # 13 tests on an isolated registry
 ```
 

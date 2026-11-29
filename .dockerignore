@@ -25,6 +25,8 @@ data/processed/
 
 # Reports
 reports/
+# ...except the Phase 2 registry export, restored into MLflow at startup
+!reports/phase2/
 notebooks/
 
 # Temp

@@ -41,6 +41,13 @@ COPY configs/ configs/
 COPY models/ models/
 # Phase 3 reads the transcribed RVCE papers from these builder scripts
 COPY scripts/ scripts/
+# Exact Phase 2 registry export, imported into MLflow when the API starts
+COPY reports/phase2/ reports/phase2/
+
+# Run as an unprivileged user (uid 1000, as Hugging Face Spaces expect) that owns /app,
+# because MLflow, the audit log and generated papers are written there at runtime.
+RUN useradd --create-home --uid 1000 qc     && mkdir -p /app/reports/phase3     && chown -R qc:qc /app
+USER qc
 
 ENV PYTHONPATH=/app \
     PYTHONUNBUFFERED=1 \
