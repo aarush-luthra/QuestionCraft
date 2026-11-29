@@ -17,6 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     Image,
+    KeepInFrame,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -333,10 +334,27 @@ def _see_front(paper: dict) -> list:
         tb.setStyle(TableStyle(styles))
         story.append(tb)
     else:  # 2022 batch layout
-        story += [
+        right = [
             Paragraph(f"<b>{h['course_code']}</b>", _c(11, align=2)),
             Spacer(1, 6),
             _usn_boxes(58),
+        ]
+        top = Table(
+            [[_emblem(16), right]] if EMBLEM.exists() else [["", right]],
+            colWidths=[40 * mm, 134 * mm],
+        )
+        top.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+        story += [
+            top,
             Spacer(1, 2),
             Paragraph(
                 '<b>RV COLLEGE OF ENGINEERING<super><font size="7">®</font></super></b>', _c(14)
@@ -438,6 +456,10 @@ def _see_front(paper: dict) -> list:
     return story
 
 
+def _emblem(size_mm: float):
+    return Image(str(EMBLEM), width=size_mm * mm, height=size_mm * 0.98 * mm, hAlign="LEFT")
+
+
 def _letterhead_small(institution: str):
     text = [
         Paragraph(
@@ -494,7 +516,14 @@ def paper_pdf(paper: dict, checks: list[dict] | None = None) -> bytes:
         title=f"{h['course_code']} {h.get('test') or 'SEE'}",
         author="QuestionCraft",
     )
-    story = _see_front(paper) if paper.get("format", "cie").startswith("see") else _cie_front(paper)
+    if paper.get("format", "cie").startswith("see"):
+        story = _see_front(paper)
+    else:
+        # A CIE paper is a single page, like the RVCE original: shrink to fit when the
+        # questions run long instead of pushing Q5 onto a second page.
+        story = [
+            KeepInFrame(174 * mm, 258 * mm, _cie_front(paper), mode="shrink"),
+        ]
 
     # Examiner annex
     story += [PageBreak(), Paragraph("Examiner annex: provenance and checks", _title), Spacer(1, 6)]
