@@ -81,6 +81,10 @@ def users_file() -> Path:
 
 
 def load_users() -> dict[str, dict[str, Any]]:
+    """Users from ``QC_PHASE3_USERS`` (hashed YAML, e.g. a deployment secret) or the users file."""
+    env = os.getenv("QC_PHASE3_USERS")
+    if env:
+        return (yaml.safe_load(env) or {}).get("users", {}) or {}
     p = users_file()
     if not p.exists():
         return {}

@@ -16,8 +16,9 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
@@ -44,12 +45,17 @@ class PaperRequest(BaseModel):
     seed: int | None = None
     date: str | None = None
     session: str | None = Field(None, max_length=60)
+    units: list[int] | None = Field(None, max_length=5)
 
 
 class ReviewRequest(BaseModel):
     decision: str = Field("approve", pattern="^(approve|reject)$")
-    role: str = "course-coordinator"
-    note: str = ""
+    note: str = Field("", max_length=500)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=256)
 
 
 class ClassifyRequest(BaseModel):
@@ -71,7 +77,11 @@ def bootstrap_async() -> None:
             _BOOT["state"] = "running"
             try:
                 from src.phase3 import versioning
+                from src.registry.phase2_import import EXPORT, import_registry
 
+                # Same registry as development: the Phase 2 models next to Phase 3's.
+                if EXPORT.exists():
+                    import_registry(versioning.tracking_uri())
                 versioning.bootstrap()
                 versioning.production_model()  # warm the cache
                 _BOOT["state"] = "ready"
@@ -80,6 +90,105 @@ def bootstrap_async() -> None:
                 _BOOT.update(state="error", error=str(e))
 
     threading.Thread(target=_run, daemon=True).start()
+
+
+# ── Sign-in and role checks ───────────────────────────────────────────────────
+_FAILS: dict[str, tuple[int, float]] = {}
+_FAIL_LIMIT, _LOCK_SECONDS = 5, 60
+
+
+def _current_user(request: Request) -> dict | None:
+    from src.phase3 import auth
+
+    token = request.cookies.get(auth.COOKIE)
+    header = request.headers.get("authorization", "")
+    if not token and header.lower().startswith("bearer "):
+        token = header[7:]
+    return auth.read_token(token)
+
+
+def _require(request: Request, action: str) -> dict:
+    """Signed-in user with permission for ``action``, else 401/403."""
+    from src.phase3 import auth
+
+    origin = request.headers.get("origin")
+    if origin and urlparse(origin).netloc != request.headers.get("host"):
+        raise HTTPException(403, "Cross-site request refused.")
+    try:
+        return auth.require(_current_user(request), action)
+    except auth.AuthError as e:
+        raise HTTPException(e.status, str(e)) from e
+
+
+@router.post("/auth/login")
+def login(body: LoginRequest, request: Request, response: Response):
+    from src.phase3 import audit, auth
+
+    fails, until = _FAILS.get(body.username, (0, 0.0))
+    if until > time.time():
+        raise HTTPException(429, "Too many failed attempts. Wait a minute and try again.")
+    try:
+        user = auth.authenticate(body.username, body.password)
+    except auth.AuthError as e:
+        fails += 1
+        _FAILS[body.username] = (
+            (0, time.time() + _LOCK_SECONDS) if fails >= _FAIL_LIMIT else (fails, 0.0)
+        )
+        audit.record(
+            "auth.failed", "anonymous", {"username": body.username[:64]}, actor="anonymous"
+        )
+        raise HTTPException(e.status, str(e)) from e
+    _FAILS.pop(body.username, None)
+    response.set_cookie(
+        auth.COOKIE,
+        auth.issue_token(user),
+        max_age=auth.SESSION_SECONDS,
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https",
+        path="/",
+    )
+    with audit.acting_as(user):
+        audit.record("auth.signed_in", user["role"], {})
+    return _me_payload(user)
+
+
+@router.post("/auth/logout")
+def logout(request: Request, response: Response):
+    from src.phase3 import audit, auth
+
+    user = _current_user(request)
+    if user:
+        with audit.acting_as(user):
+            audit.record("auth.signed_out", user["role"], {})
+    response.delete_cookie(auth.COOKIE, path="/")
+    return {"signed_in": False}
+
+
+def _me_payload(user: dict | None) -> dict:
+    from src.phase3 import auth
+
+    if not user:
+        return {"signed_in": False, "permissions": []}
+    return {
+        "signed_in": True,
+        **user,
+        "role_label": auth.ROLE_LABELS.get(user["role"], user["role"]),
+        "permissions": sorted(a for a, roles in auth.PERMISSIONS.items() if user["role"] in roles),
+    }
+
+
+@router.get("/auth/me")
+def me(request: Request):
+    return _me_payload(_current_user(request))
+
+
+@router.get("/auth/roles")
+def roles():
+    """Which roles may perform each protected action (shown on disabled buttons)."""
+    from src.phase3 import auth
+
+    return {a: sorted(auth.ROLE_LABELS[r] for r in rs) for a, rs in auth.PERMISSIONS.items()}
 
 
 @router.post("/bootstrap")
@@ -417,37 +526,43 @@ def version_card(version: int):
 
 
 @router.post("/versions/train")
-def train(body: TrainRequest):
-    from src.phase3 import versioning
+def train(body: TrainRequest, request: Request):
+    from src.phase3 import audit, versioning
     from src.phase3.corpus import load_config
 
+    user = _require(request, "model.train")
     if body.recipe not in load_config()["recipes"]:
         raise HTTPException(400, f"Unknown recipe '{body.recipe}'")
-    res = versioning.train_version(body.recipe, triggered_by=body.triggered_by)
+    with audit.acting_as(user):
+        res = versioning.train_version(body.recipe, triggered_by=f"{user['username']} (dashboard)")
     res["gates"] = versioning.evaluate_gates(res["version"])
     return res
 
 
 @router.post("/versions/{version}/promote")
-def promote(version: int, approver: str = "course-coordinator"):
-    from src.phase3 import versioning
+def promote(version: int, request: Request):
+    from src.phase3 import audit, versioning
 
-    return versioning.promote(version, approver=approver)
+    user = _require(request, "model.promote")
+    with audit.acting_as(user):
+        return versioning.promote(version, approver=user["role"])
 
 
 @router.post("/versions/rollback")
-def rollback(approver: str = "course-coordinator"):
-    from src.phase3 import versioning
+def rollback(request: Request):
+    from src.phase3 import audit, versioning
 
-    return versioning.rollback(approver=approver)
+    user = _require(request, "model.rollback")
+    with audit.acting_as(user):
+        return versioning.rollback(approver=user["role"])
 
 
 # ── Papers ────────────────────────────────────────────────────────────────────
 
 
 @router.post("/papers/generate")
-def generate(body: PaperRequest):
-    from src.phase3 import governance, paper
+def generate(body: PaperRequest, request: Request):
+    from src.phase3 import audit, governance, paper
     from src.phase3.corpus import load_config
 
     _ensure_ready()
@@ -457,7 +572,12 @@ def generate(body: PaperRequest):
     # No seed given -> a fresh one, so every click gives a different mix. The seed is stored
     # on the paper, so any paper can still be regenerated exactly.
     seed = body.seed if body.seed is not None else secrets.randbelow(100_000)
-    p = paper.assemble(body.exam, seed, body.date, body.session)
+    # Drafting is open to everyone; a signed-in setter is recorded as the author.
+    with audit.acting_as(_current_user(request)):
+        try:
+            p = paper.assemble(body.exam, seed, body.date, body.session, body.units)
+        except (ValueError, RuntimeError) as e:
+            raise HTTPException(400, str(e)) from e
     return {**p, "checks": governance.paper_checks(p)}
 
 
@@ -470,8 +590,13 @@ def exams():
     out = [
         {
             "key": k,
-            "label": f"{k.replace('-', ' ')} · Units {'–'.join(map(str, (v['units'][0], v['units'][-1])))}",
+            "label": {
+                "CIE-1": "CIE 1 (Test - I)",
+                "CIE-2": "CIE 2 (Test - II)",
+                "CIE-3": "CIE 3 (Improvement Test)",
+            }.get(k, k),
             "kind": "cie",
+            "units_default": v["units"],
         }
         for k, v in cfg["paper"]["exams"].items()
     ]
@@ -516,11 +641,19 @@ def paper_pdf(paper_id: str):
 
 
 @router.post("/papers/{paper_id}/review")
-def review(paper_id: str, body: ReviewRequest):
-    from src.phase3 import paper
+def review(paper_id: str, body: ReviewRequest, request: Request):
+    from src.phase3 import audit, paper
 
+    user = _require(request, "paper.review")
     try:
-        return paper.approve(paper_id, body.role, body.decision, body.note)
+        with audit.acting_as(user):
+            return paper.approve(
+                paper_id,
+                user["role"],
+                body.decision,
+                body.note,
+                reviewer=user["name"] or user["username"],
+            )
     except ValueError as e:
         raise HTTPException(404, str(e)) from e
 

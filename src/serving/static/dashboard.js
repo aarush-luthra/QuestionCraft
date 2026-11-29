@@ -10,8 +10,9 @@
   const SVGNS = "http://www.w3.org/2000/svg";
 
   async function api(path, opts = {}) {
-    const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+    const res = await fetch(path, { headers: { "Content-Type": "application/json" }, credentials: "same-origin", ...opts });
     const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && !path.startsWith("/phase3/auth/")) openSignin(body.detail);
     if (!res.ok) throw new Error(body.detail || `${res.status} ${res.statusText}`);
     return body;
   }
@@ -309,7 +310,7 @@
         </div>
         <div class="ver__actions">
           <button class="btn btn--ghost btn--sm" data-gates="${v.version}">Gates</button>
-          ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}">Promote</button>` : ""}
+          ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}" data-perm="model.promote">Promote</button>` : ""}
           <button class="btn btn--ghost btn--sm" data-card="${v.version}">Model card</button>
         </div>
       </li>`).join("");
@@ -383,9 +384,33 @@
     $("#exam").value = "CIE-2";
     syncExamFields();
   }
+  const UNIT_TOPICS = {
+    1: "Why MLOps, people",
+    2: "Key features, developing models",
+    3: "Preparing for production",
+    4: "Deploying, monitoring",
+    5: "Governance, cloud logging",
+  };
+  function setUnits(list) {
+    $("#unit-picks").innerHTML = [1, 2, 3, 4, 5].map((u) =>
+      `<button type="button" role="checkbox" aria-checked="${list.includes(u)}" data-unit="${u}" title="${UNIT_TOPICS[u]}">Unit ${u}</button>`).join("");
+  }
+  $("#unit-picks").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-unit]");
+    if (!b) return;
+    const on = b.getAttribute("aria-checked") !== "true";
+    if (!on && $("#unit-picks").querySelectorAll('[aria-checked="true"]').length === 1) {
+      toast("A test needs at least one unit.");
+      return;
+    }
+    b.setAttribute("aria-checked", on);
+  });
+  const pickedUnits = () => [...$("#unit-picks").querySelectorAll('[aria-checked="true"]')].map((b) => +b.dataset.unit);
   function syncExamFields() {
     const x = exams.find((e) => e.key === $("#exam").value) || {};
     const see = x.kind === "see";
+    $("#units-field").hidden = see;
+    if (!see) setUnits(x.units_default || [1, 2]);
     $("#session-field").hidden = !see;
     $("#date-field").hidden = see;
     if (see && !$("#paper-session").value) $("#paper-session").value = x.session_default || "";
@@ -401,6 +426,7 @@
     const p = await busy($("#paper-run"), "Solving the paper…", () => post("/phase3/papers/generate", {
       exam: $("#exam").value, seed: $("#paper-seed").value === "" ? null : +$("#paper-seed").value, date,
       session: see ? ($("#paper-session").value.trim() || null) : null,
+      units: see ? null : pickedUnits(),
     }));
     renderPaper(p);
     toast(`${p.paper_id} generated as a draft.`);
@@ -462,8 +488,9 @@
           </ul>` : ""}
           <div class="btn-row">
             <a class="btn" href="/phase3/papers/${encodeURIComponent(p.paper_id)}/pdf" target="_blank" rel="noopener">Open PDF</a>
-            ${p.status === "draft" ? `<button class="btn btn--ghost" id="approve" ${blocking.length ? "disabled title='Blocking checks failed'" : ""}>Approve as coordinator</button>
-            <button class="btn btn--ghost" id="reject">Reject</button>` : ""}
+            ${p.status === "draft" ? `<button class="btn btn--ghost" id="approve" data-perm="paper.review" ${blocking.length ? "disabled data-locked='1' title='Blocking checks failed'" : ""}>Approve</button>
+            <button class="btn btn--ghost" id="reject" data-perm="paper.review">Reject</button>` : ""}
+            ${p.approval && p.approval.by ? `<p class="note" style="width:100%">${esc(p.status)} by ${esc(p.approval.by)} (${esc(p.approval.role)})</p>` : ""}
           </div>
         </aside>
       </div>`;
@@ -519,8 +546,8 @@
       </article>`;
     }
     return `<article class="sheet sheet--see see-2022" aria-label="Generated SEE paper">
-      <p style="text-align:right"><b>${esc(h.course_code)}</b></p>
-      <div class="usn" style="justify-content:flex-end">USN ${"<i></i>".repeat(10)}</div>
+      <div class="see-top"><img src="/static/rvce_emblem.png" alt="RVCE emblem" width="60" height="59" />
+        <div class="see-ids"><b>${esc(h.course_code)}</b><div class="usn">USN ${"<i></i>".repeat(10)}</div></div></div>
       <p class="c" style="font-size:1.15rem"><b>RV COLLEGE OF ENGINEERING<sup>®</sup></b></p>
       <p class="c"><b>(An Autonomous Institution affiliated to VTU)<br/>${esc(h.exam_line)}<br/>${esc(h.department)}</b></p>
       <p class="c" style="font-size:1.05rem"><b>${esc(h.course_title.toUpperCase())}</b></p>
@@ -593,11 +620,12 @@
       </div>` : ""}
 
       <div class="gov-block">
-        <div class="chain"><span class="chain__state">${v.valid ? "Audit chain intact." : `Chain broken at entry ${v.broken_at}.`}</span><span class="hash">${v.entries} entries · head ${esc(v.head || "–")}</span></div>
+        <div class="chain"><span class="chain__state">${v.valid ? "Audit chain intact." : `Chain broken at entry ${v.broken_at}.`}</span><span class="hash">${v.entries} entries · head ${esc(v.head || "–")} · ${v.anchor && v.anchor.seq ? `anchored in MLflow at #${v.anchor.seq} (${esc(v.anchor.head)})` : "not anchored yet"}</span></div>
+        ${v.reason ? `<p class="p2-note">${esc(v.reason)}</p>` : ""}
         <table class="data">
-          <thead><tr><th>#</th><th>When</th><th>Event</th><th>Role</th><th>Details</th><th>Hash</th></tr></thead>
+          <thead><tr><th>#</th><th>When</th><th>Event</th><th>Who</th><th>Details</th><th>Hash</th></tr></thead>
           <tbody>${g.audit.recent.map((e) => `<tr>
-            <td class="mono">${e.seq}</td><td class="mono">${when(e.ts)}</td><td>${esc(e.event)}</td><td>${esc(e.role)}</td>
+            <td class="mono">${e.seq}</td><td class="mono">${when(e.ts)}</td><td>${esc(e.event)}</td><td>${esc(e.actor)}<br/><span class="mono" style="color:var(--ink-mute)">${esc(e.role)}</span></td>
             <td class="note" style="margin:0">${esc(summarise(e))}</td><td class="hash">${esc(e.hash.slice(0, 10))}</td></tr>`).join("")}
           </tbody>
         </table>
@@ -782,6 +810,57 @@
       <div style="margin-top:16px">${rows(reqs)}</div>`;
   }
 
+  /* ── Sign-in ───────────────────────────────────────── */
+  let me = { signed_in: false, permissions: [] };
+  let roleNeeds = {};
+  async function loadMe() {
+    [me, roleNeeds] = await Promise.all([api("/phase3/auth/me"), api("/phase3/auth/roles")]);
+    const box = $("#user-box");
+    box.innerHTML = me.signed_in
+      ? `<span class="who">${esc(me.name || me.username)}<small>${esc(me.role_label)}</small></span><button type="button" id="signout">Sign out</button>`
+      : `<button type="button" id="signin-open">Sign in</button>`;
+    const so = $("#signout");
+    if (so) so.addEventListener("click", async () => { await post("/phase3/auth/logout"); toast("Signed out."); await loadMe(); loadGovernance(); });
+    const si = $("#signin-open");
+    if (si) si.addEventListener("click", () => openSignin());
+    applyPerms();
+  }
+  function applyPerms() {
+    document.querySelectorAll("[data-perm]").forEach((b) => {
+      const ok = me.permissions.includes(b.dataset.perm);
+      if (b.dataset.locked === "1") return;
+      b.disabled = !ok;
+      b.title = ok ? "" : me.signed_in
+        ? `Needs ${(roleNeeds[b.dataset.perm] || []).join(" or ")}. You are signed in as ${me.role_label}.`
+        : `Sign in as ${(roleNeeds[b.dataset.perm] || []).join(" or ")} to do this.`;
+    });
+  }
+  function openSignin(reason) {
+    const d = $("#signin");
+    $("#signin-error").textContent = reason && reason !== "Sign in to do this." ? reason : "";
+    if (!d.open) d.showModal();
+    $("#signin-user").focus();
+  }
+  $("#signin-cancel").addEventListener("click", () => $("#signin").close());
+  $("#signin-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#signin-go");
+    btn.disabled = true;
+    try {
+      const r = await post("/phase3/auth/login", { username: $("#signin-user").value.trim(), password: $("#signin-pass").value });
+      $("#signin").close();
+      $("#signin-pass").value = "";
+      toast(`Signed in as ${r.name || r.username} · ${r.role_label}.`);
+      await loadMe();
+      loadGovernance();
+    } catch (err) {
+      $("#signin-error").textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  new MutationObserver(() => applyPerms()).observe(document.querySelector("main"), { childList: true, subtree: true });
+
   /* ── Boot ──────────────────────────────────────────── */
   async function refreshAll() {
     const o = await loadOverview().catch((e) => { toast(e.message); return null; });
@@ -794,6 +873,7 @@
 
   loadServices();
   setInterval(loadServices, 10000);
+  loadMe();
   loadModes();
   loadRecipes();
   loadExams();

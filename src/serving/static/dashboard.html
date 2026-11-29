@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=3.6" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=3.10" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,6 +26,7 @@
         <a href="#governance">Governance</a>
       </nav>
       <div class="mast__services" id="services" aria-label="Service status"></div>
+      <div class="mast__user" id="user-box"></div>
     </div>
   </header>
 
@@ -135,8 +136,8 @@
           <span>Retraining recipe</span>
           <select id="recipe"></select>
         </label>
-        <button class="btn" type="submit" id="train-run">Train and register</button>
-        <button class="btn btn--ghost" type="button" id="rollback">Roll back Production</button>
+        <button class="btn" type="submit" id="train-run" data-perm="model.train">Train and register</button>
+        <button class="btn btn--ghost" type="button" id="rollback" data-perm="model.rollback">Roll back Production</button>
       </form>
       <p class="note" id="recipe-desc"></p>
 
@@ -175,6 +176,10 @@
           <span>Exam date</span>
           <input type="date" id="paper-date" />
         </label>
+        <fieldset class="field" id="units-field">
+          <legend>Units in this test (set by the teacher)</legend>
+          <div class="segmented" id="unit-picks" role="group" aria-label="Units"></div>
+        </fieldset>
         <label class="field" id="session-field" hidden>
           <span>Exam session</span>
           <input type="text" id="paper-session" placeholder="February/ March 2027" maxlength="60" />
@@ -212,7 +217,19 @@
     </div>
   </footer>
 
+  <dialog class="signin" id="signin" aria-labelledby="signin-title">
+    <form method="dialog" id="signin-form">
+      <p class="eyebrow" style="color:var(--ink-mute)">QuestionCraft · governance</p>
+      <h2 id="signin-title">Sign <em>in</em></h2>
+      <p class="note">Promoting a model, rolling back, training and approving a paper are recorded under your name and need the right role.</p>
+      <label class="field"><span>Username</span><input id="signin-user" autocomplete="username" required /></label>
+      <label class="field"><span>Password</span><input id="signin-pass" type="password" autocomplete="current-password" required /></label>
+      <p class="signin__error" id="signin-error" role="alert"></p>
+      <div class="btn-row"><button class="btn" type="submit" id="signin-go">Sign in</button><button class="btn btn--ghost" type="button" id="signin-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/dashboard.js?v=3.6"></script>
+  <script src="/static/dashboard.js?v=3.10"></script>
 </body>
 </html>

@@ -14,6 +14,9 @@ import os
 
 import pytest
 
+PW = "test-only-password-1"
+TEST_USERS = {"coord": "course-coordinator", "eng": "ml-engineer", "setter": "question-setter"}
+
 
 @pytest.fixture(scope="session")
 def phase3_env(tmp_path_factory):
@@ -21,12 +24,21 @@ def phase3_env(tmp_path_factory):
     os.environ["QC_PHASE3_STATE_DIR"] = str(d)
     os.environ["QC_PHASE3_MLFLOW_URI"] = "sqlite:///" + (d / "mlflow.db").as_posix()
     os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
-    from src.phase3 import versioning
+    os.environ["QC_PHASE3_USERS_FILE"] = str(d / "users.yaml")
+    from src.phase3 import auth, versioning
+
+    # Test users only; real users live in configs/phase3_users.yaml (git-ignored).
+    auth.save_users(
+        {
+            name: {"role": role, "name": name.title(), "password_hash": auth.hash_password(PW)}
+            for name, role in TEST_USERS.items()
+        }
+    )
 
     versioning._MODEL_CACHE.clear()
     versioning.bootstrap()
     yield d
-    for k in ("QC_PHASE3_STATE_DIR", "QC_PHASE3_MLFLOW_URI"):
+    for k in ("QC_PHASE3_STATE_DIR", "QC_PHASE3_MLFLOW_URI", "QC_PHASE3_USERS_FILE"):
         os.environ.pop(k, None)
 
 
@@ -83,13 +95,46 @@ def test_audit_chain_detects_tampering(phase3_env):
 
     path = phase3_env / "audit_log.jsonl"
     lines = path.read_text(encoding="utf-8").splitlines()
+    original = path.read_text(encoding="utf-8")
     entry = json.loads(lines[-2])
     entry["details"]["n"] = 999
     lines[-2] = json.dumps(entry)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     v = audit.verify()
     assert not v["valid"]
-    path.unlink()  # leave a clean chain for the other tests
+    path.write_text(original, encoding="utf-8")
+    assert audit.verify()["valid"]
+
+
+def test_audit_anchor_catches_a_fully_rewritten_log(phase3_env):
+    """Recomputing every hash makes the chain look valid; the MLflow anchor still catches it."""
+    from src.phase3 import audit
+
+    audit.record("test.event", "tester", {"n": 1})
+    audit.record("test.event", "tester", {"n": 2})
+    path = phase3_env / "audit_log.jsonl"
+    original = path.read_text(encoding="utf-8")
+    assert audit.verify()["anchor"]["seq"] == len(original.splitlines())
+
+    # Rewrite history and recompute the whole chain.
+    entries = [json.loads(x) for x in original.splitlines()]
+    entries[-1]["details"]["n"] = 999
+    prev = audit.GENESIS
+    for e in entries:
+        e["prev_hash"] = prev
+        e["hash"] = audit._digest(e)
+        prev = e["hash"]
+    path.write_text("".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8")
+    v = audit.verify()
+    assert not v["valid"] and "rewritten" in v["reason"]
+
+    # Truncation is caught too.
+    path.write_text("".join(x + "\n" for x in original.splitlines()[:-1]), encoding="utf-8")
+    v = audit.verify()
+    assert not v["valid"] and "deleted" in v["reason"]
+
+    path.write_text(original, encoding="utf-8")
+    assert audit.verify()["valid"]
 
 
 def test_clean_traffic_is_stable(phase3_env):
@@ -251,3 +296,64 @@ def test_phase3_api(phase3_env, monkeypatch):
         assert client.get("/phase3/governance").json()["audit"]["verify"]["valid"]
         p2 = client.get("/phase3/phase2").json()
         assert p2["registered"] == 3 and p2["proof"]["cicd"]["tests"]["tests_passed"] == 53
+
+
+def test_promote_and_approve_need_the_right_role(phase3_env, monkeypatch):
+    monkeypatch.setenv("QC_PHASE3_BOOTSTRAP", "0")
+    from fastapi.testclient import TestClient
+
+    from src.phase3 import audit, paper, versioning
+    from src.serving.app import app
+
+    prod = versioning.version_in("Production")["version"]
+    draft = paper.assemble("CIE-1", seed=5)["paper_id"]
+    with TestClient(app) as c:
+        # Not signed in
+        assert c.post(f"/phase3/versions/{prod}/promote").status_code == 401
+        assert (
+            c.post(f"/phase3/papers/{draft}/review", json={"decision": "approve"}).status_code
+            == 401
+        )
+        # Wrong password
+        assert (
+            c.post("/phase3/auth/login", json={"username": "coord", "password": "nope"}).status_code
+            == 401
+        )
+        # Wrong role
+        assert (
+            c.post("/phase3/auth/login", json={"username": "setter", "password": PW}).status_code
+            == 200
+        )
+        r = c.post(f"/phase3/versions/{prod}/promote")
+        assert r.status_code == 403 and "Course coordinator" in r.json()["detail"]
+        assert (
+            c.post(f"/phase3/papers/{draft}/review", json={"decision": "approve"}).status_code
+            == 403
+        )
+        # Cross-site request with a valid cookie is refused
+        c.post("/phase3/auth/login", json={"username": "coord", "password": PW})
+        bad = c.post(f"/phase3/versions/{prod}/promote", headers={"origin": "http://evil.example"})
+        assert bad.status_code == 403
+        # Right role
+        me = c.get("/phase3/auth/me").json()
+        assert me["role"] == "course-coordinator" and "model.promote" in me["permissions"]
+        assert c.post(f"/phase3/versions/{prod}/promote").json()["promoted"]
+        r = c.post(f"/phase3/papers/{draft}/review", json={"decision": "approve", "note": "ok"})
+        assert r.status_code == 200 and r.json()["paper"]["approval"]["by"] == "Coord"
+        # The audit log names the signed-in user, not a typed-in role
+        last = [e for e in audit.read_all() if e["event"] == "paper.approved"][-1]
+        assert last["actor"] == "coord" and last["role"] == "course-coordinator"
+        # Sign out ends the session
+        c.post("/phase3/auth/logout")
+        assert c.post(f"/phase3/versions/{prod}/promote").status_code == 401
+    assert audit.verify()["valid"]
+
+
+def test_tampered_session_token_is_rejected(phase3_env):
+    from src.phase3 import auth
+
+    token = auth.issue_token({"username": "setter", "role": "question-setter", "name": "Setter"})
+    payload, sig = token.rsplit(".", 1)
+    forged = auth._b64(auth._unb64(payload).replace(b"question-setter", b"course-coordinator"))
+    assert auth.read_token(f"{forged}.{sig}") is None
+    assert auth.read_token(token)["role"] == "question-setter"
