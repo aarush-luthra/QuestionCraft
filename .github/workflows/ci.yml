@@ -108,10 +108,19 @@ jobs:
              -d '{"question_text": "Define a binary search tree and state its properties."}'
         echo
         curl -sf http://localhost:8000/metrics | grep -q '^questioncraft_requests_total'
+        # Phase 3 in the container: bootstrap (train v1, restore the Phase 2 registry) as the
+        # non-root user, the dashboard, and sign-in protection on governance actions.
+        for i in $(seq 1 90); do
+          state=$(curl -s http://localhost:8000/phase3/overview | python -c "import json,sys; print(json.load(sys.stdin)['bootstrap']['state'])" || echo waiting)
+          echo "bootstrap: $state"; [ "$state" = "ready" ] && break; [ "$state" = "error" ] && exit 1; sleep 5
+        done
+        test "$state" = "ready"
+        curl -sf http://localhost:8000/dashboard > /dev/null
+        curl -s http://localhost:8000/phase3/phase2 | python -c "import json,sys; d=json.load(sys.stdin); assert d['registered'] == 3, d['registered']"
+        test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/phase3/versions/1/promote)" = "401"
 
     - name: Container logs (on failure)
       if: failure()
       run: docker logs qc || true
 
-    # Step 6 (push to a container registry on main) is an open question in the
-    # Phase 2 scope and is intentionally not part of this workflow yet.
+    # Publishing the image and deploying it are handled by cd.yml (runs on main and tags).

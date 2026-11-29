@@ -74,8 +74,11 @@ def reset() -> None:
         pass
     d = state_dir()
     for p in d.iterdir():
-        if p.name != "sample":
+        if p.name not in ("sample", ".auth_secret"):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
+    # The audit log was deleted on purpose: start a new chain in the MLflow anchor too,
+    # otherwise verify() would (correctly) report the deletion as tampering.
+    audit.reset_anchor("run_phase3_demo.py --reset")
     versioning._MODEL_CACHE.clear()
 
 

@@ -23,6 +23,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body {
   margin: 0;
@@ -62,6 +63,18 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .svc.is-up .svc__dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--paper); opacity: 0; animation: ping 2.4s var(--ease) infinite; }
 .svc:not(.is-up) .svc__name { text-decoration: line-through; text-decoration-thickness: 1px; }
 @keyframes ping { 0% { transform: scale(.6); opacity: .7; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+
+.mast__user { display: flex; align-items: center; gap: var(--s2); font: 400 0.78rem/1 var(--sans); color: var(--paper); white-space: nowrap; }
+.mast__user .who { display: flex; flex-direction: column; gap: 3px; text-align: right; }
+.mast__user .who small { font: 400 0.64rem var(--mono); text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+.mast__user button { font: 500 0.78rem var(--sans); color: var(--paper); background: transparent; border: 1px solid rgba(243,237,225,.45); padding: 6px 12px; cursor: pointer; }
+.mast__user button:hover { background: var(--paper); color: var(--ink); }
+.signin { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); padding: var(--s6); width: min(92vw, 420px); }
+.signin::backdrop { background: rgba(20, 18, 16, .55); }
+.signin h2 { font: 500 2rem/1.1 var(--sans); letter-spacing: -.02em; margin: 0 0 var(--s2); }
+.signin .field { margin-top: var(--s4); min-width: 0; }
+.signin__error { min-height: 1.2em; color: var(--ink); font-weight: 600; margin: var(--s3) 0 0; }
+button[data-perm]:disabled { cursor: not-allowed; }
 
 /* ── Hero ─────────────────────────────────────────────── */
 .hero { background: var(--ink); color: var(--paper); border-bottom: 1px solid var(--ink); }

@@ -135,7 +135,10 @@ def paper_checks(paper: dict[str, Any], ignore_approval: bool = False) -> list[d
         min_ho = full["see"]["min_higher_order_part_b"]
         ho_label = "Part B marks at BT 3 or above"
     else:
-        cos, max_marks = exam_cos(cfg["exams"][paper["provenance"]["exam"]]), cfg["max_marks"]
+        units = (
+            paper["provenance"].get("units") or cfg["exams"][paper["provenance"]["exam"]]["units"]
+        )
+        cos, max_marks = exam_cos({"units": units}), cfg["max_marks"]
         min_ho, ho_label = cfg["min_higher_order_marks"], "marks at BT 3 or above"
     missing_cos = sorted(set(cos) - set(a["marks_by_co"]))
 

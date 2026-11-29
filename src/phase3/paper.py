@@ -47,9 +47,11 @@ def _blueprint_hash() -> str:
     return hashlib.md5(payload.encode()).hexdigest()
 
 
-def score_candidates(exam: str) -> tuple[list[dict[str, Any]], np.ndarray]:
+def score_candidates(
+    exam: str, units: list[int] | None = None
+) -> tuple[list[dict[str, Any]], np.ndarray]:
     cfg = load_config()["paper"]
-    units = set(cfg["exams"][exam]["units"])
+    units = set(units or cfg["exams"][exam]["units"])
     return _score([c for c in render_all() if c["unit"] in units])
 
 
@@ -97,14 +99,22 @@ def assemble(
     seed: int | None = None,
     exam_date: str | None = None,
     session: str | None = None,
+    units: list[int] | None = None,
 ) -> dict:
+    """Assemble a paper. For a CIE, ``units`` is whatever the course teacher assigns to this
+    test (CIE portions are not fixed); the config only supplies a default."""
     if exam.startswith("SEE"):
         return assemble_see(exam, seed, exam_date, session)
     full = load_config()
     cfg = full["paper"]
     seed = full["seed"] if seed is None else int(seed)
-    exam_cfg = cfg["exams"][exam]
-    cands, sim_intra = score_candidates(exam)
+    exam_cfg = dict(cfg["exams"][exam])
+    if units:
+        bad = [u for u in units if u not in (1, 2, 3, 4, 5)]
+        if bad:
+            raise ValueError(f"Units must be between 1 and 5, got {bad}")
+        exam_cfg["units"] = sorted(set(units))
+    cands, sim_intra = score_candidates(exam, exam_cfg["units"])
 
     keep = [
         i for i, c in enumerate(cands) if c["novelty"]["max_similarity"] < cfg["novelty_threshold"]
@@ -218,7 +228,10 @@ def assemble(
         options={"time_limit": 30},
     )
     if res.x is None:
-        raise RuntimeError(f"No feasible paper: {res.message}")
+        raise RuntimeError(
+            f"No paper fits units {exam_cfg['units']} with the CIE layout and rules "
+            f"(every CO covered, enough higher-order marks). Add a unit and try again."
+        )
     chosen = {var[k][1]: var[k][0] for k in range(n) if res.x[k] > 0.5}
 
     questions = []
@@ -323,6 +336,7 @@ def _finalise(
         },
         "provenance": {
             "exam": exam,
+            "units": exam_cfg.get("units"),
             "seed": seed,
             "generated_at": created.isoformat(timespec="seconds"),
             "model": load_config()["model"]["registry_name"],
@@ -382,7 +396,9 @@ def list_papers() -> list[dict]:
     return out
 
 
-def approve(paper_id: str, reviewer_role: str, decision: str, note: str = "") -> dict:
+def approve(
+    paper_id: str, reviewer_role: str, decision: str, note: str = "", reviewer: str | None = None
+) -> dict:
     """Human sign-off. Only an approved paper may be released (exported as final)."""
     paper = load(paper_id)
     if paper is None:
@@ -397,6 +413,7 @@ def approve(paper_id: str, reviewer_role: str, decision: str, note: str = "") ->
     paper["approval"] = {
         "decision": decision,
         "role": reviewer_role,
+        "by": reviewer,
         "note": note,
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

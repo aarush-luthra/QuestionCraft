@@ -44,6 +44,11 @@ def main() -> None:
     ap.add_argument("--name", default="")
     ap.add_argument("--remove")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument(
+        "--export",
+        action="store_true",
+        help="print the hashed users as YAML for a deployment secret (QC_PHASE3_USERS)",
+    )
     args = ap.parse_args()
     users = load_users()
 
@@ -75,6 +80,11 @@ def main() -> None:
         users.pop(args.remove, None)
         save_users(users)
         print(f"Removed {args.remove}")
+    if args.export:
+        import yaml
+
+        print(yaml.safe_dump({"users": users}, sort_keys=True), end="")
+        return
     if args.list or not any([args.seed_demo, args.add, args.remove]):
         for u, d in sorted(users.items()):
             print(f"{u:<14} {ROLE_LABELS.get(d['role'], d['role']):<20} {d.get('name', '')}")

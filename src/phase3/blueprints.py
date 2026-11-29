@@ -907,6 +907,74 @@ BLUEPRINTS += [
     ),
 ]
 
+# Higher-order short questions so a CIE can be set on any single unit.
+BLUEPRINTS += [
+    B(
+        "u1-risk-classify",
+        1,
+        "classifying use-case risk",
+        3,
+        (4, 5, 6),
+        "Classify a movie recommender, a loan-approval model and a crop-yield forecaster used for a government subsidy as low, medium or high risk, using the probability and impact of failure. Justify each classification.",
+    ),
+    B(
+        "u1-stakeholder-conflict",
+        1,
+        "data scientist vs risk manager",
+        4,
+        (5, 6),
+        "A data scientist wants to ship a more accurate model, but the model risk manager blocks it because it is undocumented. Analyse this conflict and explain how MLOps processes resolve it.",
+    ),
+    B(
+        "u1-responsible-failure",
+        1,
+        "responsible AI failure",
+        4,
+        (4, 5, 6),
+        "A hiring model learned from historical data to favour one gender. Examine which responsible-AI principle failed and the MLOps control that would have caught the problem before release.",
+    ),
+    B(
+        "u1-traceability-steps",
+        1,
+        "making models traceable",
+        3,
+        (4, 5),
+        "An organisation cannot tell which model version produced last month's decisions. Apply MLOps practices to list the minimum steps that would make its models traceable.",
+    ),
+    B(
+        "u3-latency-budget",
+        3,
+        "latency testing",
+        3,
+        (4, 5, 6),
+        "A model must answer within 100 ms at the 95th percentile. Demonstrate how you would test this before release and what you would change if the test fails.",
+    ),
+    B(
+        "u3-population-shift-risk",
+        3,
+        "risk of a new population",
+        4,
+        (4, 5, 6),
+        "A credit-scoring model trained only on urban branches is about to be used in rural branches. Analyse the risks and propose the tests that must pass before release.",
+    ),
+    B(
+        "u3-poisoning-defence",
+        3,
+        "defending against poisoning",
+        3,
+        (4, 5),
+        "Apply two defences against data poisoning to a model that is retrained every week from user feedback, and explain what each defence catches.",
+    ),
+    B(
+        "u3-repro-checklist",
+        3,
+        "reproducibility checklist",
+        3,
+        (4, 5, 6),
+        "Prepare a reproducibility checklist that would let an auditor rebuild a production model's exact training run one year later.",
+    ),
+]
+
 # ── SEE Part A (short answer, 1-2 marks) ───────────────────────────────────────
 S = lambda key, unit, topic, bt, marks, text: Blueprint(  # noqa: E731
     key, unit, topic, bt, marks, text, kind="short"
@@ -1303,11 +1371,16 @@ FAMILIES: dict[str, list[str]] = {
     "gov-template": ["u5-governance-template", "u5-scenario-template", "a5-template-step1"],
     "py-logging": ["u5-python-logging", "a5-logging-print", "a5-log-levels", "a5-multi-sink"],
     "feature-store": ["u2-feature-store", "a2-feature-store", "u2-scenario-features"],
-    "risk-rigour": ["u1-risk-matrix", "u1-scenario-risk-rigour"],
-    "repro": ["u2-repro-elements", "a2-repro-elements", "u3-repro-audit"],
+    "risk-rigour": ["u1-risk-matrix", "u1-scenario-risk-rigour", "u1-risk-classify"],
+    "repro": ["u2-repro-elements", "a2-repro-elements", "u3-repro-audit", "u3-repro-checklist"],
     "runtime": ["u3-env-pinning", "u3-format-conversion", "a3-onnx"],
     "subpopulation": ["u3-subpopulation", "a3-subpopulation"],
-    "adversarial": ["u3-adversarial", "u3-scenario-attacks", "a3-adversarial-example"],
+    "adversarial": [
+        "u3-adversarial",
+        "u3-scenario-attacks",
+        "a3-adversarial-example",
+        "u3-poisoning-defence",
+    ],
     "online-eval": ["u4-champion-challenger", "u4-ab-vs-champion", "a4-champion", "a4-ab-hard"],
     "eval-store": ["u4-evaluation-store", "a4-eval-store"],
     "retraining": ["u4-retrain-policy", "u4-retrain-bounds", "a4-upper-bound"],
@@ -1328,7 +1401,7 @@ FAMILIES: dict[str, list[str]] = {
     ],
     "mrm": ["u5-mrm-principles", "a5-pra"],
     "dataops": ["u1-dataops", "a1-dataops"],
-    "intentionality": ["u1-intent-account", "a1-intentionality"],
+    "intentionality": ["u1-intent-account", "a1-intentionality", "u1-responsible-failure"],
     "ra-elements": ["a5-ra-elements", "u5-scenario-responsible"],
     "bias-variance": ["u2-bias-variance", "a2-bias-variance"],
     "edge": ["u2-edge-iteration", "a2-gboard"],
@@ -1344,6 +1417,9 @@ FAMILIES: dict[str, list[str]] = {
     "roles": ["u1-roles-handoff", "u1-scenario-team", "u1-handover-gap"],
     "eval-metrics": ["u2-eval-beyond-accuracy", "u2-scenario-metrics"],
     "drift-investigation": ["u4-scenario-drift", "u4-not-every-drift"],
+    "release-rollback": ["u4-rollback", "u4-scenario-release", "u4-shadow-canary"],
+    "ops-variants": ["u1-mlops-vs-modelops", "a1-aiops"],
+    "drift-tests": ["u4-psi-ks", "a4-univariate"],
 }
 _FAMILY_OF = {key: fam for fam, keys in FAMILIES.items() for key in keys}
 _unknown = set(_FAMILY_OF) - {bp.key for bp in BLUEPRINTS}
