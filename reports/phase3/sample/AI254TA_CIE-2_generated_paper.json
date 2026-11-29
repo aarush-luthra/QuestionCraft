@@ -1,0 +1,300 @@
+{
+  "paper_id": "CIE-2-20261128-081732-s7",
+  "status": "approved",
+  "header": {
+    "institution": "RV College of Engineering",
+    "department": "Department of Artificial Intelligence and Machine Learning",
+    "test": "Test - II",
+    "date": "16/12/2026",
+    "semester": "V",
+    "program": "UG",
+    "max_marks": 50,
+    "duration": "1\u00bd Hrs",
+    "course_title": "Machine Learning Operations [MLOps]",
+    "course_code": "AI254TA"
+  },
+  "questions": [
+    {
+      "no": "1a",
+      "question": "Differentiate between covariate drift, prior (label) drift and concept drift. Give one example of each from a real deployment.",
+      "marks": 4,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "kinds of drift",
+      "blueprint": "u4-drift-types",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.2009,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-1_1",
+        "closest_past_question": "What is concept drift, and how does it affect machine learning models?",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.4849,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1b",
+      "question": "A hospital pharmacy chain expects ten times more requests to a medicine-demand forecasting model next quarter. Examine how the deployment should scale, and compare horizontal scaling of model servers with moving part of the workload to batch scoring.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "scaling in a scenario",
+      "blueprint": "u3-scenario-scale",
+      "domain": "pharmacy",
+      "novelty": {
+        "max_similarity": 0.0864,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-3b",
+        "closest_past_question": "\"For batch scoring, scaling deployments can be more complex.\" Analyse the statement and discuss the two types of strategies to distribute the computation.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.6663,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "2a",
+      "question": "Illustrate how a container orchestrator autoscales a model-serving deployment when request volume spikes. Mention the metric that should drive the scaling decision.",
+      "marks": 4,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "autoscaling model servers",
+      "blueprint": "u3-k8s-autoscale",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0568,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B23-3a",
+        "closest_past_question": "Mention the two sources of feedback data in deployed ML models.",
+        "closest_past_exam": "Improvement Test"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.7428,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "2b",
+      "question": "\"Not every drift alarm should lead to retraining.\" Examine this statement using the cases of a broken upstream data feed and out-of-scope input traffic.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "drift that should not trigger retraining",
+      "blueprint": "u4-not-every-drift",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0462,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-5",
+        "closest_past_question": "A smart-city project deploys an ML-based traffic prediction system that uses live sensor data, historical traffic flow, and weather conditions to optimize signal timings and reduce congestion. The model is developed in a controlled environment and then pushed to production using MLOps practices such as automated data pipelines, model validation, deployment workflows, and real-time monitoring. Examine the risks involved when migrating this ML system from development to production, focusing on data reliability issues, model drift, integration with IoT devices, latency challenges, and security threats. Justify the importance of selecting a suitable runtime environment to ensure low-latency, scalable, and reproducible ML operations.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5278,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3a",
+      "question": "An ed-tech platform notices that an automated short-answer scoring model has become less reliable since the syllabus is revised and new question prompts are introduced. Analyse which kinds of drift are likely to be involved, explain how each would be detected from the monitoring data, and decide whether retraining alone will fix the problem.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "drift investigation in a scenario",
+      "blueprint": "u4-scenario-drift",
+      "domain": "edtech",
+      "novelty": {
+        "max_similarity": 0.0298,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
+        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.8168,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3b",
+      "question": "List the service-level signals (such as latency and error rate) and the model-level signals (such as prediction distribution and confidence) that a monitoring dashboard should show, and explain why both are needed.",
+      "marks": 4,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "monitoring signals",
+      "blueprint": "u4-observability-signals",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.05,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-1_4",
+        "closest_past_question": "What are the key benefits of offering ML models as a service?",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.4371,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4a",
+      "question": "Explain what must be packaged along with the model weights so that a model can be deployed reliably, such as preprocessing code, dependency lists and a model signature.",
+      "marks": 5,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "model packaging",
+      "blueprint": "u3-model-packaging",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0772,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B22-5a",
+        "closest_past_question": "Considering a pharmaceutical ML model that has to be deployed in the US, discuss the quality guidelines established by GxP.",
+        "closest_past_exam": "Improvement CIE"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.9306,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4b",
+      "question": "Explain the purpose of a feature store and how it prevents training-serving skew between offline training and online inference.",
+      "marks": 5,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "feature stores",
+      "blueprint": "u2-feature-store",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0571,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B22-A4",
+        "closest_past_question": "Give any two needs for feature selection.",
+        "closest_past_exam": "CIE 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.8643,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5",
+      "question": "A motor-insurance company is building a claim-triage model that routes claims to fast-track or investigation using claim forms, garage estimates and photographs of the damage. Analyse the data-quality, labelling and representativeness problems the team is likely to face, and propose how each would be caught before training.",
+      "marks": 10,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "data constraints in a scenario",
+      "blueprint": "u2-scenario-data",
+      "domain": "insurance",
+      "novelty": {
+        "max_similarity": 0.0268,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
+        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5531,
+        "agrees": true,
+        "exact": true
+      }
+    }
+  ],
+  "analytics": {
+    "total_marks": 50,
+    "marks_by_bt": {
+      "L2": 18,
+      "L3": 4,
+      "L4": 28
+    },
+    "marks_by_co": {
+      "CO2": 15,
+      "CO3": 15,
+      "CO4": 20
+    },
+    "higher_order_marks": 32,
+    "max_past_similarity": 0.2009,
+    "model_agreement": 9,
+    "needs_review": [],
+    "candidates_considered": 148,
+    "rejected_as_too_similar": 7,
+    "rejected_examples": [
+      {
+        "question": "Discuss the need for reproducibility and auditability when building an MLOps pipeline.",
+        "similarity": 1.0,
+        "closest_past_question": "Discuss the need for reproducibility and auditability in building an MLOps pipeline.",
+        "closest_past_exam": "CIE 2"
+      },
+      {
+        "question": "Explain the difference between batch and real-time model deployment with suitable examples.",
+        "similarity": 0.8084,
+        "closest_past_question": "Explain the difference between batch and real-time model deployment with examples.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      {
+        "question": "Explain the feedback loop in MLOps and describe its stages in improving model performance.",
+        "similarity": 0.7705,
+        "closest_past_question": "Explain the feedback loop in MLOps. Describe its stages and role in improving model performance over time.",
+        "closest_past_exam": "Improvement Test"
+      }
+    ],
+    "objective": 21.389
+  },
+  "provenance": {
+    "exam": "CIE-2",
+    "seed": 7,
+    "generated_at": "2026-11-28T08:17:32+00:00",
+    "model": "questioncraft_cie_bloom_classifier",
+    "model_version": 3,
+    "blueprint_hash": "e85a42f3844ae414e1b275cee28776bf",
+    "past_paper_count": 118,
+    "novelty_threshold": 0.45,
+    "solver": "scipy.optimize.milp (HiGHS)"
+  },
+  "approval": {
+    "decision": "approve",
+    "role": "course-coordinator",
+    "note": "Checked wording, marks and CO mapping against the syllabus.",
+    "ts": "2026-11-28T08:17:32+00:00"
+  }
+}
