@@ -17,3 +17,6 @@ matplotlib
 click
 # /dedup and /batch/dedup (CPU-only torch is installed separately in the Dockerfile)
 sentence-transformers==6.1.0
+# Phase 3: paper PDF export and pickled registry models
+reportlab==4.5.1
+cloudpickle

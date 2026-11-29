@@ -1,0 +1,19 @@
+# Prometheus config for running natively (no Docker): scrapes the API on the host.
+# Started by: python scripts/monitoring_stack.py prometheus
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: "questioncraft-api"
+    metrics_path: "/metrics"
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["127.0.0.1:8000"]
+        labels:
+          service: "questioncraft"
+          environment: "local"

@@ -26,4 +26,3 @@ scrape_configs:
         labels:
           service: "questioncraft"
           environment: "production"
-          phase: "2"

@@ -1,0 +1,142 @@
+# =============================================================================
+# QuestionCraft — Phase 3 Configuration (Productionization & Deployment)
+# Drift monitoring · model versioning · CIE paper generation · governance
+# =============================================================================
+
+seed: 42
+mlflow_tracking_uri: "sqlite:///mlflow.db"
+state_dir: "reports/phase3"            # drift reports, papers, audit log, model cards
+
+# ── Versioned model ───────────────────────────────────────────────────────────
+# The Phase 3 model verifies the Bloom's level of every generated exam question.
+# It is trained on Bloom's levels printed on real RVCE AI254TA + HS251TA papers.
+model:
+  registry_name: "questioncraft_cie_bloom_classifier"
+  experiment: "questioncraft_phase3_bloom"
+  labels: ["L1", "L2", "L3", "L4", "L5", "L6"]
+  golden_fraction: 0.25               # fixed, stratified hold-out every version is scored on
+  C: 5.0
+
+# Training recipes. Each retrain registers one new version; the recipe is the
+# reason the version exists and is written to the version's tags and model card.
+recipes:
+  baseline-2022:
+    description: "Baseline. Trained only on papers set up to the 2022 batch."
+    data: "pre_2023"
+    features: "tfidf"
+    reason: "Initial production model."
+  drift-retrain:
+    description: "Retrained after drift: adds the 2023-batch papers to the training pool."
+    data: "full_pool"
+    features: "tfidf"
+    reason: "Drift alarm on live traffic. The 2023 papers use longer, scenario-led wording."
+  verb-features:
+    description: "Same data as drift-retrain, plus Bloom action-verb features."
+    data: "full_pool"
+    features: "tfidf+verbs"
+    reason: "Feature upgrade. Faculty assign BT mostly by the leading action verb."
+  unreviewed-labels:
+    description: "Full pool with 40% of labels replaced by unreviewed LLM drafts."
+    data: "full_pool_noisy_labels"
+    features: "tfidf+verbs"
+    reason: "Shortcut retrain without faculty label review (governance counter-example)."
+
+# ── Promotion gates (Staging -> Production) ───────────────────────────────────
+gates:
+  min_f1_macro: 0.30                  # absolute floor on the golden set
+  min_accuracy: 0.45
+  max_f1_regression: 0.02             # candidate may not lose more than 2 F1 points vs Production
+  min_golden_samples: 60
+  require_data_hash: true             # training data fingerprint must be recorded
+
+# ── Drift monitoring ──────────────────────────────────────────────────────────
+drift:
+  window_size: 80
+  alpha: 0.01                         # per-test significance (Bonferroni-corrected across features)
+  psi_threshold: 0.20                 # PSI >= 0.2 = significant population shift
+  drift_share_alarm: 0.20             # alarm when >= 20% of monitored features drift
+  domain_auc_alarm: 0.75              # classifier two-sample test
+  performance_drop_alarm: 0.10        # concept drift: F1 drop vs golden baseline
+  features:
+    - word_count
+    - char_count
+    - avg_word_len
+    - sentence_count
+    - digit_ratio
+    - upper_ratio
+    - non_alpha_ratio
+    - reading_ease
+    - oov_rate
+    - confidence
+
+# ── CIE paper generation ──────────────────────────────────────────────────────
+paper:
+  course_title: "Machine Learning Operations [MLOps]"
+  course_code: "AI254TA"
+  department: "Department of Artificial Intelligence and Machine Learning"
+  semester: "V"
+  program: "UG"
+  max_marks: 50
+  duration: "1½ Hrs"
+  novelty_threshold: 0.45             # max TF-IDF cosine to any past RVCE question
+  intra_paper_threshold: 0.35         # max cosine between two questions in one paper
+  min_higher_order_marks: 25          # marks at BT >= 3
+  max_recall_marks: 20                # marks at BT <= 2
+  # Course outcomes assessed = CO<n> for each unit in the test (unit n maps to CO n).
+  exams:
+    CIE-1:
+      title: "Test - I"
+      units: [1, 2]
+    CIE-2:
+      title: "Test - II"
+      units: [2, 3, 4]
+    CIE-3:
+      title: "Improvement Test"
+      units: [4, 5]
+  # Slot plan = main question -> sub-part marks. Matches the RVCE Part-B layout.
+  layout: [[4, 6], [4, 6], [6, 4], [5, 5], [10]]
+
+# ── SEE papers (semester end exam, 100 marks) ─────────────────────────────────
+# Layouts copied from the two real AI254TA SEE papers. Part B question n is drawn from
+# the unit the real papers use for it: Q2 Unit 1, Q3/4 Unit 2, Q5/6 Unit 3, Q7/8 Unit 4,
+# Q9/10 Unit 5. One of each OR pair is answered, so each pair is worth 16 marks.
+see:
+  min_higher_order_part_b: 50        # marks at BT >= 3 across printed Part B (144 marks)
+  max_scenarios: 6
+  formats:
+    SEE-2023:
+      label: "SEE · 2023-batch format (Feb/Mar 2026 paper)"
+      style: "2023"
+      session_default: "February/ March 2027"
+      exam_line: "V Semester B.E. Regular / Supplementary Examination {session}"
+      time: "3 Hours"
+      columns: ["M", "CO", "BT"]
+      part_a: [2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2]
+      part_b:
+        - {num: 2, unit: 1, marks: [10, 6], compulsory: true}
+        - {num: 3, unit: 2, marks: [6, 10]}
+        - {num: 4, unit: 2, marks: [6, 10]}
+        - {num: 5, unit: 3, marks: [6, 6, 4]}
+        - {num: 6, unit: 3, marks: [8, 8]}
+        - {num: 7, unit: 4, marks: [8, 8]}
+        - {num: 8, unit: 4, marks: [8, 8]}
+        - {num: 9, unit: 5, marks: [6, 10]}
+        - {num: 10, unit: 5, marks: [10, 6]}
+    SEE-2022:
+      label: "SEE · 2022-batch format (Feb/Mar 2025 paper)"
+      style: "2022"
+      session_default: "Feb/Mar-2027"
+      exam_line: "V Semester B. E. Regular Examinations {session}"
+      time: "03 Hours"
+      columns: ["M", "BT", "CO"]
+      part_a: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+      part_b:
+        - {num: 2, unit: 1, marks: [6, 10], compulsory: true}
+        - {num: 3, unit: 2, marks: [10, 6]}
+        - {num: 4, unit: 2, marks: [10, 6]}
+        - {num: 5, unit: 3, marks: [8, 8]}
+        - {num: 6, unit: 3, marks: [10, 6]}
+        - {num: 7, unit: 4, marks: [10, 6]}
+        - {num: 8, unit: 4, marks: [10, 6]}
+        - {num: 9, unit: 5, marks: [10, 6]}
+        - {num: 10, unit: 5, marks: [10, 6]}

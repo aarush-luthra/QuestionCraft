@@ -1,0 +1,253 @@
+"""
+tests/test_phase3.py
+====================
+Phase 3: drift detection, model versioning + gates, paper generation, governance, API.
+
+Runs against an isolated MLflow database and state folder (see the ``phase3_env`` fixture),
+so the repository's registry and reports are never touched.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+
+import pytest
+
+
+@pytest.fixture(scope="session")
+def phase3_env(tmp_path_factory):
+    d = tmp_path_factory.mktemp("phase3")
+    os.environ["QC_PHASE3_STATE_DIR"] = str(d)
+    os.environ["QC_PHASE3_MLFLOW_URI"] = "sqlite:///" + (d / "mlflow.db").as_posix()
+    os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
+    from src.phase3 import versioning
+
+    versioning._MODEL_CACHE.clear()
+    versioning.bootstrap()
+    yield d
+    for k in ("QC_PHASE3_STATE_DIR", "QC_PHASE3_MLFLOW_URI"):
+        os.environ.pop(k, None)
+
+
+# ── Pure units (no registry) ──────────────────────────────────────────────────
+
+
+def test_blueprints_render_unique_ids():
+    from src.phase3.blueprints import render_all
+
+    cands = render_all()
+    ids = [c["id"] for c in cands]
+    assert len(ids) == len(set(ids))
+    assert all("{" not in c["question"] for c in cands), "unfilled template slot"
+    assert {c["unit"] for c in cands} == {1, 2, 3, 4, 5}
+
+
+def test_past_paper_corpus_loads():
+    from src.phase3.corpus import labelled_pool, mlops_past_questions
+
+    assert len(mlops_past_questions()) == 118
+    assert len(labelled_pool()) > 250
+
+
+def test_psi_is_zero_for_identical_and_large_for_shifted():
+    import numpy as np
+
+    from src.phase3.drift import psi
+
+    rng = np.random.default_rng(0)
+    a = rng.normal(0, 1, 500)
+    assert psi(a, a) < 0.01
+    assert psi(a, a + 2) > 0.5
+
+
+def test_ocr_corruption_changes_characters():
+    import random
+
+    from src.phase3.drift import _ocr_corrupt
+
+    text = "Explain the role of a model registry in a deployment pipeline."
+    out = _ocr_corrupt(text, random.Random(1))
+    assert out != text
+
+
+# ── Registry-backed behaviour ─────────────────────────────────────────────────
+
+
+def test_audit_chain_detects_tampering(phase3_env):
+    from src.phase3 import audit
+
+    audit.record("test.event", "tester", {"n": 1})
+    audit.record("test.event", "tester", {"n": 2})
+    assert audit.verify()["valid"]
+
+    path = phase3_env / "audit_log.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    entry = json.loads(lines[-2])
+    entry["details"]["n"] = 999
+    lines[-2] = json.dumps(entry)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    v = audit.verify()
+    assert not v["valid"]
+    path.unlink()  # leave a clean chain for the other tests
+
+
+def test_clean_traffic_is_stable(phase3_env):
+    from src.phase3 import drift
+
+    r = drift.run("none", 0.0, seed=42)
+    assert r["status"] == "stable"
+    assert r["recommendation"]["action"] == "none"
+
+
+@pytest.mark.parametrize(
+    "mode,action",
+    [("ocr_noise", "fix_pipeline"), ("domain", "block_input"), ("scenario", "retrain")],
+)
+def test_injected_drift_is_detected_with_the_right_action(phase3_env, mode, action):
+    from src.phase3 import drift
+
+    r = drift.run(mode, 0.6, seed=42)
+    assert r["status"] == "drift"
+    assert r["recommendation"]["action"] == action
+
+
+def test_versioning_promotes_better_model_and_refuses_noisy_labels(phase3_env):
+    from src.phase3 import versioning
+
+    v1 = versioning.version_in("Production")["version"]
+    good = versioning.train_version("verb-features", triggered_by="test")
+    assert versioning.list_versions()[0]["stage"] == "Staging"
+    res = versioning.promote(good["version"])
+    assert res["promoted"], res
+    stages = {v["version"]: v["stage"] for v in versioning.list_versions()}
+    assert stages[good["version"]] == "Production" and stages[v1] == "Archived"
+
+    bad = versioning.train_version("unreviewed-labels", triggered_by="test")
+    res = versioning.promote(bad["version"])
+    assert not res["promoted"]
+    assert any(not c["passed"] for c in res["checks"])
+
+    rb = versioning.rollback()
+    assert rb["rolled_back"] and rb["to"] == v1
+
+
+def test_generated_paper_is_new_and_passes_checks(phase3_env):
+    from src.phase3 import governance, paper
+    from src.phase3.corpus import load_config, mlops_past_questions
+
+    p = paper.assemble("CIE-2", seed=7)
+    cfg = load_config()["paper"]
+    assert p["analytics"]["total_marks"] == 50
+    assert [q["no"] for q in p["questions"]] == [
+        "1a",
+        "1b",
+        "2a",
+        "2b",
+        "3a",
+        "3b",
+        "4a",
+        "4b",
+        "5",
+    ]
+    past = {q["question"].strip().lower() for q in mlops_past_questions()}
+    assert not any(q["question"].strip().lower() in past for q in p["questions"])
+    assert p["analytics"]["max_past_similarity"] < cfg["novelty_threshold"]
+    assert p["analytics"]["rejected_as_too_similar"] > 0, "novelty filter should reject staples"
+
+    checks = {c["check"]: c for c in governance.paper_checks(p)}
+    assert not checks["Human approval"]["passed"]
+    blocking = [
+        c for n, c in checks.items() if c["blocking"] and not c["passed"] and n != "Human approval"
+    ]
+    assert not blocking, blocking
+
+    out = paper.approve(p["paper_id"], "course-coordinator", "approve", "ok")
+    assert out["approved"] and out["paper"]["status"] == "approved"
+
+
+@pytest.mark.parametrize("exam,part_a_count", [("SEE-2023", 11), ("SEE-2022", 10)])
+def test_see_paper_matches_the_real_layout(phase3_env, exam, part_a_count):
+    from src.phase3 import governance, paper
+    from src.phase3.corpus import load_config, mlops_past_questions
+    from src.phase3.render import paper_pdf
+
+    fmt = load_config()["see"]["formats"][exam]
+    p = paper.assemble(exam, seed=3, session="February/ March 2027")
+    qs = p["questions"]
+    part_a = [q for q in qs if q["part"] == "A"]
+    assert len(part_a) == part_a_count and sum(q["marks"] for q in part_a) == 20
+    assert [q["marks"] for q in part_a] == fmt["part_a"]
+    for spec in fmt["part_b"]:
+        sub = [q for q in qs if q.get("main") == spec["num"]]
+        assert [q["marks"] for q in sub] == spec["marks"]
+        assert {q["unit"] for q in sub} == {spec["unit"]}
+    assert p["analytics"]["total_marks"] == 100
+    assert len({q["family"] for q in qs}) == len(qs), "a topic is asked twice"
+    past = {q["question"].strip().lower() for q in mlops_past_questions()}
+    assert not any(q["question"].strip().lower() in past for q in qs)
+    assert p["header"]["paper_ref"].startswith("QC-")
+    assert "February/ March 2027" in p["header"]["exam_line"]
+    blocking = [c for c in governance.paper_checks(p) if c["blocking"] and not c["passed"]]
+    assert [c["check"] for c in blocking] == ["Human approval"]
+    pdf = paper_pdf(p, governance.paper_checks(p))
+    assert pdf[:4] == b"%PDF"
+
+
+def test_paper_pdf_renders(phase3_env):
+    from src.phase3 import governance, paper
+    from src.phase3.render import paper_pdf
+
+    p = paper.assemble("CIE-1", seed=3)
+    pdf = paper_pdf(p, governance.paper_checks(p))
+    assert pdf[:4] == b"%PDF" and len(pdf) > 2000
+
+
+def test_phase2_registry_import_is_exact_and_idempotent(phase3_env):
+    import json
+
+    from src.phase3 import versioning
+    from src.registry.model_manager import REGISTRY_MODELS, ModelRegistryManager
+    from src.registry.phase2_import import EXPORT, import_registry
+
+    uri = versioning.tracking_uri()
+    first = import_registry(uri)
+    assert set(first["models"].values()) == {"restored v1-v2"}
+    assert set(import_registry(uri)["models"].values()) == {"already present"}
+
+    export = json.loads(EXPORT.read_text(encoding="utf-8"))["models"]
+    mgr = ModelRegistryManager(uri)
+    for key, name in REGISTRY_MODELS.items():
+        vs = {int(v.version): v for v in mgr.client.search_model_versions(f"name='{name}'")}
+        assert {k: v.current_stage for k, v in vs.items()} == {1: "Production", 2: "Staging"}
+        for ev in export[key]["all_versions"]:
+            metrics, _ = mgr.get_run_metrics_params(key, str(ev["version"]))
+            assert metrics["test_accuracy"] == ev["metrics"]["test_accuracy"]
+            assert vs[ev["version"]].tags["phase2_run_id"] == ev["run_id"]
+        assert str(mgr.client.get_registered_model(name).aliases["phase2"]) == "2"
+        assert mgr.evaluate_promotion(key)["all_passed"]
+    # Phase 3 model untouched
+    assert versioning.version_in("Production") is not None
+
+
+def test_phase3_api(phase3_env, monkeypatch):
+    monkeypatch.setenv("QC_PHASE3_BOOTSTRAP", "0")
+    from fastapi.testclient import TestClient
+
+    from src.serving.app import app
+
+    with TestClient(app) as client:
+        assert client.get("/dashboard").status_code == 200
+        ov = client.get("/phase3/overview").json()
+        assert len(ov["stages"]) == 10
+        r = client.post("/phase3/classify", json={"question_text": "Define model drift."})
+        assert r.status_code == 200 and r.json()["bloom_level"].startswith("L")
+        r = client.post(
+            "/phase3/drift/run", json={"mode": "ocr_noise", "severity": 0.6, "seed": 42}
+        )
+        assert r.status_code == 200 and r.json()["status"] == "drift"
+        assert "questioncraft_drift_share" in client.get("/metrics").text
+        assert client.post("/phase3/drift/run", json={"mode": "bogus"}).status_code == 400
+        assert client.get("/phase3/governance").json()["audit"]["verify"]["valid"]
+        p2 = client.get("/phase3/phase2").json()
+        assert p2["registered"] == 3 and p2["proof"]["cicd"]["tests"]["tests_passed"] == 53

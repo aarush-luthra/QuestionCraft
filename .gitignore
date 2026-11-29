@@ -61,3 +61,11 @@ data/processed/*.parquet
 .ruff_cache/
 .coverage
 htmlcov/
+
+# ── Phase 3 runtime state (regenerate with scripts/run_phase3_demo.py) ────────
+reports/phase3/*
+!reports/phase3/sample/
+
+# Phase 3 demo logins (plain-text passwords, local only)
+configs/*.local.txt
+configs/phase3_users.yaml

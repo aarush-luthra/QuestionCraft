@@ -25,8 +25,8 @@ RUN pip install --no-cache-dir --prefix=/install \
 FROM python:3.13-slim AS production
 
 LABEL maintainer="RVCE MLOps Team"
-LABEL description="QuestionCraft Phase 2 — FastAPI Inference Service"
-LABEL version="2.0.0"
+LABEL description="QuestionCraft — FastAPI inference service and Phase 3 MLOps dashboard"
+LABEL version="3.0.0"
 
 # libgomp is required by xgboost at runtime
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
@@ -39,6 +39,8 @@ COPY --from=builder /install /usr/local
 COPY src/ src/
 COPY configs/ configs/
 COPY models/ models/
+# Phase 3 reads the transcribed RVCE papers from these builder scripts
+COPY scripts/ scripts/
 
 ENV PYTHONPATH=/app \
     PYTHONUNBUFFERED=1 \

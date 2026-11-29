@@ -42,6 +42,7 @@
   - [Inspecting Experiments with MLflow UI](#3-inspecting-experiments-with-mlflow-ui)
   - [Running Standalone CLI Stages](#4-running-standalone-cli-stages)
 - [Phase 2 Roadmap](#phase-2-roadmap)
+- [Phase 3 — Productionization & Deployment (Final Demo)](#phase-3--productionization--deployment-final-demo)
 - [Institutional Alignment & Accreditation Compliance](#institutional-alignment--accreditation-compliance)
 - [Contributors & License](#contributors--license)
 
@@ -593,6 +594,33 @@ curl -X POST localhost:8000/models/reload      # API picks up the new Production
 ### Data & evaluation (honest numbers)
 
 Training data is public / proxy data (ARC, RACE, SciQ, Bloom's CSV, Bebras tasks); real RVCE exam papers (AI254TA MLOps, HS251TA POME, HS248AT UHV) are a **held-out test set** built by `src/data/build_splits.py`. Every question records a `label_source` (`paper`, `bebras_official_tag`, `llm_draft`, `manual_unverified`, …). Difficulty and CT labels on the RVCE papers are LLM drafts pending faculty review, so RVCE metrics are reported but not used as promotion gates.
+
+---
+
+## Phase 3 — Productionization & Deployment (Final Demo)
+
+Phase 3 turns QuestionCraft into a monitored, versioned, governed service whose output is a **new AI254TA CIE question paper**. The paper follows the RVCE Part-B layout and repeats no past question.
+
+```bash
+python scripts/run_phase3_demo.py --reset   # full walkthrough in the terminal (~3 min)
+python scripts/serve.py                     # dashboard at http://127.0.0.1:8000/dashboard
+python scripts/monitoring_stack.py all      # + MLflow, TensorBoard, Prometheus, Grafana (no Docker)
+python scripts/import_phase2_registry.py    # exact Phase 2 registry (difficulty, Bloom's, CT) into the same MLflow store
+pytest tests/test_phase3.py                 # 13 tests on an isolated registry
+```
+
+| Requirement | Where it lives | What the demo shows |
+|---|---|---|
+| **1. Drift: induce, detect, monitor** | `src/phase3/drift.py`, dashboard §02 | Six injectable drifts (temporal 2023 papers, scenario covariate shift, other-course domain shift, OCR corruption, prior shift, live API traffic). Detection uses KS + PSI per feature, a χ² test on predicted levels, a classifier two-sample test (ROC-AUC), and accuracy on unseen questions. Each run is logged to MLflow, TensorBoard, Prometheus/Grafana and the audit trail. |
+| **2. Model versioning and why** | `src/phase3/versioning.py`, dashboard §03 | The MLflow Model Registry holds v1 baseline-2022 → v2 drift-retrain → v3 verb-features. v4 unreviewed-labels is refused by the no-regression gate. A rollback drill follows. Every version records its reason, data MD5, artifact SHA-256 (verified before loading), parent version and model card. |
+| **3. Dashboard of the whole pipeline** | `src/serving/static/`, `/dashboard` | Ten live pipeline stages, drift lab, version lineage with promote/rollback, paper generator with PDF export, and the governance view. |
+| **4. Governance, justified** | `src/phase3/governance.py`, `docs/PHASE3_GOVERNANCE.md` | High-risk tier (EU AI Act Annex III, education), RACI, 8 policies, gated promotion, hash-chained audit log, paper checks, mandatory human sign-off. |
+| **Output: CIE and SEE papers** | `src/phase3/paper.py`, `reports/phase3/sample/` | CIE tests (50 marks) and SEE papers (100 marks) in both real layouts, the 2023 batch and the 2022 batch: Part A, Q2 compulsory, OR pairs per unit. Questions are written from the AI254TA unit notes. |
+| **CIE paper detail** | `src/phase3/paper.py` | 132 blueprints written from the unit notes (88 long, 44 short Part A) are rendered into candidates. Candidates too close to any of the 118 past questions are dropped, the Production model checks each Bloom's level, and SciPy MILP fills the 4+6 / 4+6 / 6+4 / 5+5 / 10 layout under CO and BT constraints. |
+
+**MLOps tools used** (from the course's tool presentations): **MLflow** (tracking, registry, aliases), **TensorBoard** (drift scalars: `tensorboard --logdir reports/phase3/tensorboard`), plus the Phase 2 stack: DVC, FastAPI, Docker, Prometheus, Grafana and GitHub Actions. The pipeline steps are plain Python functions, so they port directly to ZenML or Kubeflow steps.
+
+**Why each drift gets a different action.** OCR corruption → fix the ingestion step. Out-of-course traffic → block it at the API. Longer scenario questions or a concept drop → retrain with reviewed labels. A changed question mix → review it before retraining. The point is that retraining is not the default answer to an alarm.
 
 ---
 
