@@ -10,3 +10,10 @@ reports/** linguist-detectable=false
 
 # Ensure Python is correctly detected as the primary codebase language
 *.py linguist-detectable=true
+
+# Binary files: never convert line endings (a CRLF rewrite corrupts PDFs)
+*.pdf binary
+*.png binary
+*.jpg binary
+*.parquet binary
+*.pkl binary
