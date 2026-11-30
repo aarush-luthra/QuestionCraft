@@ -170,7 +170,7 @@ input[type="range"] { accent-color: var(--ink); width: 100%; height: 42px; }
 .action { border-left: 3px solid var(--ink); padding: var(--s2) 0 var(--s2) var(--s4); }
 .action__label { font: 500 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
 .action p { margin: var(--s2) 0 0; }
-.signals { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); margin: var(--s6) 0; }
+.signals { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); margin: var(--s6) 0; }
 .signal { padding: var(--s4); border-right: 1px solid var(--rule); }
 .signal:last-child { border-right: 0; }
 .signal.is-on { background: var(--ink); color: var(--paper); }
@@ -371,3 +371,5 @@ details.more[open] > summary::after { content: "−"; }
 details.more[open] > summary { color: var(--ink); }
 #gov-out details.more { margin-top: 0; }
 #gov-out details.more + .gov-block { margin-top: var(--s7); }
+.data--narrow { max-width: 640px; }
+.data th.num { text-align: right; }

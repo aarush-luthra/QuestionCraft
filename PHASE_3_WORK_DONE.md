@@ -139,7 +139,7 @@ Versioning is needed so that any question label can be traced to the exact model
 
 The page has four chapters:
 
-1. The drift lab: per-feature tests, histograms, prediction mix, run history, live classification.
+1. The drift lab: induce a scenario, then read the drift alarm, domain score and accuracy, a feature-by-feature before/now table, and a summary of the latest run of every scenario with its recommended action.
 2. The version lineage, with train / promote / rollback controls, gate results and model cards.
 3. The paper generator: CIE 1, CIE 2, CIE 3 or SEE in the RVCE format, PDF export, approve or reject. Novelty evidence and rejected near-repeats fold away under the paper.
 4. Governance: risk tier, model and paper checks, the hash-chained audit trail (latest 8 entries), and collapsible policies and RACI.
