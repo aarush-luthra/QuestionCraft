@@ -1,0 +1,291 @@
+{
+  "paper_id": "CIE-1-20261130-131539-s11",
+  "status": "draft",
+  "format": "cie",
+  "layout": null,
+  "header": {
+    "institution": "RV College of Engineering",
+    "department": "Department of Artificial Intelligence and Machine Learning",
+    "test": "Test - I",
+    "date": "30/11/2026",
+    "semester": "V",
+    "program": "UG",
+    "max_marks": 50,
+    "duration": "1\u00bd Hrs",
+    "course_title": "Machine Learning Operations [MLOps]",
+    "course_code": "AI254TA"
+  },
+  "questions": [
+    {
+      "no": "1a",
+      "question": "Explain the purpose of a feature store and how it prevents training-serving skew between offline training and online inference.",
+      "marks": 4,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "feature stores",
+      "blueprint": "u2-feature-store",
+      "family": "feature-store",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0453,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B22-A4",
+        "closest_past_question": "Give any two needs for feature selection.",
+        "closest_past_exam": "CIE 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.8643,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1b",
+      "question": "Accuracy alone was used to choose between two candidate models for a class-imbalanced problem. Examine why this is misleading and justify a better set of evaluation criteria, including at least one business metric.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "evaluation beyond accuracy",
+      "blueprint": "u2-eval-beyond-accuracy",
+      "family": "eval-metrics",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0468,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B22-A2",
+        "closest_past_question": "____ solution to avoid the problem of dependencies when deploying ML models.",
+        "closest_past_exam": "CIE 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.9255,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "2a",
+      "question": "Classify a movie recommender, a loan-approval model and a crop-yield forecaster used for a government subsidy as low, medium or high risk, using the probability and impact of failure. Justify each classification.",
+      "marks": 4,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "classifying use-case risk",
+      "blueprint": "u1-risk-classify",
+      "family": "risk-rigour",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0412,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B23-2",
+        "closest_past_question": "A fintech startup launches an AI-powered loan approval system that uses customer financial history, spending behaviour, and demographic data to predict creditworthiness. After deployment, customers begin reporting concerns including: (a) rejections that seem biased against certain groups; (b) lack of explanation on why a loan was denied; (c) fear of data misuse or sharing without consent; (d) no visible channel for correction or appeal; (e) the system relies only on historical bank records, leading to poor performance on new customer profiles. With respect to this scenario: (i) Identify and explain the key elements of Responsible AI that the company must address. (ii) Explain how governance frameworks ensure the model is deployed ethically and remains compliant with regulatory requirements.",
+        "closest_past_exam": "Improvement Test"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5162,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "2b",
+      "question": "A state electricity distribution company plans to launch an hourly grid-load forecasting model. Identify the MLOps roles the team needs before the first release and apply a RACI split to the tasks of data collection, model approval and production monitoring.",
+      "marks": 6,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "roles in a scenario",
+      "blueprint": "u1-scenario-team",
+      "family": "roles",
+      "domain": "grid",
+      "novelty": {
+        "max_similarity": 0.0491,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B22-A4",
+        "closest_past_question": "Give any two needs for feature selection.",
+        "closest_past_exam": "CIE 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.3717,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3a",
+      "question": "Explain the bias-variance trade-off and how it guides the choice between a simpler and a more complex model during experimentation.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "bias and variance",
+      "blueprint": "u2-bias-variance",
+      "family": "bias-variance",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0588,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-3b",
+        "closest_past_question": "How does experimentation in model development help improve machine learning outcomes? Illustrate with an example.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.8978,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3b",
+      "question": "Explain why many machine learning models that perform well in a notebook never reach production. Relate each reason to an MLOps practice that addresses it.",
+      "marks": 4,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "why ML projects stall",
+      "blueprint": "u1-why-fail",
+      "family": "u1-why-fail",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1323,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-5c",
+        "closest_past_question": "Explain the challenges involved in adapting machine learning models from development to production environments.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.8011,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4a",
+      "question": "Distinguish between MLOps, ModelOps and AIOps with respect to scope, primary users and the assets each one manages.",
+      "marks": 5,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "MLOps vs ModelOps vs AIOps",
+      "blueprint": "u1-mlops-vs-modelops",
+      "family": "ops-variants",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0608,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_4",
+        "closest_past_question": "A company wants to deploy a new ML model without interrupting users. Which MLOps practice should be used?",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.767,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4b",
+      "question": "A hiring model learned from historical data to favour one gender. Examine which responsible-AI principle failed and the MLOps control that would have caught the problem before release.",
+      "marks": 5,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "responsible AI failure",
+      "blueprint": "u1-responsible-failure",
+      "family": "intentionality",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1324,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_3",
+        "closest_past_question": "How does governance support Responsible AI in MLOps?",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5177,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5",
+      "question": "A metro-rail operator is building a platform-crowding prediction model using ticket-gate counts, CCTV head-counts and the train timetable. Analyse the data-quality, labelling and representativeness problems the team is likely to face, and propose how each would be caught before training.",
+      "marks": 10,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "data constraints in a scenario",
+      "blueprint": "u2-scenario-data",
+      "family": "u2-scenario-data",
+      "domain": "metro",
+      "novelty": {
+        "max_similarity": 0.0383,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
+        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5738,
+        "agrees": true,
+        "exact": true
+      }
+    }
+  ],
+  "analytics": {
+    "total_marks": 50,
+    "printed_marks": 50,
+    "marks_by_bt": {
+      "L2": 19,
+      "L3": 10,
+      "L4": 21
+    },
+    "marks_by_co": {
+      "CO1": 24,
+      "CO2": 26
+    },
+    "higher_order_marks": 31,
+    "max_past_similarity": 0.1324,
+    "model_agreement": 9,
+    "needs_review": [],
+    "candidates_considered": 141,
+    "rejected_as_too_similar": 0,
+    "rejected_examples": [],
+    "objective": 21.353
+  },
+  "provenance": {
+    "exam": "CIE-1",
+    "units": [
+      1,
+      2
+    ],
+    "seed": 11,
+    "generated_at": "2026-11-30T13:15:39+00:00",
+    "model": "questioncraft_cie_bloom_classifier",
+    "model_version": 3,
+    "blueprint_hash": "a7ef76dd8fa12deba6c7492d52e9c32c",
+    "past_paper_count": 118,
+    "novelty_threshold": 0.45,
+    "solver": "scipy.optimize.milp (HiGHS)"
+  },
+  "approval": null
+}

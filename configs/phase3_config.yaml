@@ -98,16 +98,15 @@ paper:
   layout: [[4, 6], [4, 6], [6, 4], [5, 5], [10]]
 
 # ── SEE papers (semester end exam, 100 marks) ─────────────────────────────────
-# Layouts copied from the two real AI254TA SEE papers. Part B question n is drawn from
-# the unit the real papers use for it: Q2 Unit 1, Q3/4 Unit 2, Q5/6 Unit 3, Q7/8 Unit 4,
+# Layout copied from the real AI254TA SEE paper (Feb/Mar 2026). Part B question n is drawn from
+# the unit the real paper uses for it: Q2 Unit 1, Q3/4 Unit 2, Q5/6 Unit 3, Q7/8 Unit 4,
 # Q9/10 Unit 5. One of each OR pair is answered, so each pair is worth 16 marks.
 see:
   min_higher_order_part_b: 50        # marks at BT >= 3 across printed Part B (144 marks)
   max_scenarios: 6
   formats:
-    SEE-2023:
-      label: "SEE · 2023-batch format (Feb/Mar 2026 paper)"
-      style: "2023"
+    SEE:
+      label: "SEE"
       session_default: "February/ March 2027"
       exam_line: "V Semester B.E. Regular / Supplementary Examination {session}"
       time: "3 Hours"
@@ -122,22 +121,4 @@ see:
         - {num: 7, unit: 4, marks: [8, 8]}
         - {num: 8, unit: 4, marks: [8, 8]}
         - {num: 9, unit: 5, marks: [6, 10]}
-        - {num: 10, unit: 5, marks: [10, 6]}
-    SEE-2022:
-      label: "SEE · 2022-batch format (Feb/Mar 2025 paper)"
-      style: "2022"
-      session_default: "Feb/Mar-2027"
-      exam_line: "V Semester B. E. Regular Examinations {session}"
-      time: "03 Hours"
-      columns: ["M", "BT", "CO"]
-      part_a: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
-      part_b:
-        - {num: 2, unit: 1, marks: [6, 10], compulsory: true}
-        - {num: 3, unit: 2, marks: [10, 6]}
-        - {num: 4, unit: 2, marks: [10, 6]}
-        - {num: 5, unit: 3, marks: [8, 8]}
-        - {num: 6, unit: 3, marks: [10, 6]}
-        - {num: 7, unit: 4, marks: [10, 6]}
-        - {num: 8, unit: 4, marks: [10, 6]}
-        - {num: 9, unit: 5, marks: [10, 6]}
         - {num: 10, unit: 5, marks: [10, 6]}

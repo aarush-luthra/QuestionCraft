@@ -212,7 +212,7 @@ def test_generated_paper_is_new_and_passes_checks(phase3_env):
     assert out["approved"] and out["paper"]["status"] == "approved"
 
 
-@pytest.mark.parametrize("exam,part_a_count", [("SEE-2023", 11), ("SEE-2022", 10)])
+@pytest.mark.parametrize("exam,part_a_count", [("SEE", 11)])
 def test_see_paper_matches_the_real_layout(phase3_env, exam, part_a_count):
     from src.phase3 import governance, paper
     from src.phase3.corpus import load_config, mlops_past_questions
@@ -524,7 +524,7 @@ def _approve(paper, p):
     assert paper.approve(p["paper_id"], "course-coordinator", "approve")["approved"]
 
 
-@pytest.mark.parametrize("exam", ["CIE-2", "SEE-2023"])
+@pytest.mark.parametrize("exam", ["CIE-2", "SEE"])
 def test_new_paper_avoids_questions_from_approved_papers(empty_paper_store, exam):
     paper = empty_paper_store
     first = paper.assemble(exam, seed=7)

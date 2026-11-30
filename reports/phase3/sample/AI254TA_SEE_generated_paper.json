@@ -1,0 +1,1049 @@
+{
+  "paper_id": "SEE-20261130-131544-s42",
+  "status": "draft",
+  "format": "see",
+  "layout": {
+    "part_a": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6",
+      "1.7",
+      "1.8",
+      "1.9",
+      "1.10",
+      "1.11"
+    ],
+    "part_b": [
+      {
+        "no": 2,
+        "unit": 1,
+        "compulsory": true,
+        "parts": [
+          "2a",
+          "2b"
+        ]
+      },
+      {
+        "no": 3,
+        "unit": 2,
+        "compulsory": false,
+        "parts": [
+          "3a",
+          "3b"
+        ]
+      },
+      {
+        "no": 4,
+        "unit": 2,
+        "compulsory": false,
+        "parts": [
+          "4a",
+          "4b"
+        ]
+      },
+      {
+        "no": 5,
+        "unit": 3,
+        "compulsory": false,
+        "parts": [
+          "5a",
+          "5b",
+          "5c"
+        ]
+      },
+      {
+        "no": 6,
+        "unit": 3,
+        "compulsory": false,
+        "parts": [
+          "6a",
+          "6b"
+        ]
+      },
+      {
+        "no": 7,
+        "unit": 4,
+        "compulsory": false,
+        "parts": [
+          "7a",
+          "7b"
+        ]
+      },
+      {
+        "no": 8,
+        "unit": 4,
+        "compulsory": false,
+        "parts": [
+          "8a",
+          "8b"
+        ]
+      },
+      {
+        "no": 9,
+        "unit": 5,
+        "compulsory": false,
+        "parts": [
+          "9a",
+          "9b"
+        ]
+      },
+      {
+        "no": 10,
+        "unit": 5,
+        "compulsory": false,
+        "parts": [
+          "10a",
+          "10b"
+        ]
+      }
+    ],
+    "or_pairs": [
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        9,
+        10
+      ]
+    ]
+  },
+  "header": {
+    "institution": "RV College of Engineering",
+    "department": "Artificial Intelligence and Machine Learning",
+    "course_title": "Machine Learning Operations",
+    "course_code": "AI254TA",
+    "paper_ref": "QC-25FF44",
+    "exam_line": "V Semester B.E. Regular / Supplementary Examination February/ March 2027",
+    "session": "February/ March 2027",
+    "time": "3 Hours",
+    "max_marks": 100,
+    "columns": [
+      "M",
+      "CO",
+      "BT"
+    ],
+    "date": "30/11/2026",
+    "instructions": [
+      "Answer all questions from Part A. Part A questions should be answered in first three pages of the answer book only.",
+      "Answer Five full questions from Part B. In Part B question number 2 is compulsory. Answer any one full question from 3 and 4, 5 and 6, 7 and 8, 9 and 10."
+    ]
+  },
+  "questions": [
+    {
+      "no": "1.1",
+      "part": "A",
+      "main": 1,
+      "question": "State any two differences between MLOps and AIOps.",
+      "marks": 2,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "MLOps vs AIOps",
+      "blueprint": "a1-aiops",
+      "family": "ops-variants",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1079,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-1a",
+        "closest_past_question": "Compare DevOps and MLOps. Highlight the key similarities and differences in their objectives and workflows.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 1,
+        "confidence": 0.7277,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1.2",
+      "part": "A",
+      "main": 1,
+      "question": "State the purpose of model validation before production.",
+      "marks": 2,
+      "bt": 1,
+      "bt_name": "Remember",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "model validation",
+      "blueprint": "a3-validation-purpose",
+      "family": "validation",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0717,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-5",
+        "closest_past_question": "A smart-city project deploys an ML-based traffic prediction system that uses live sensor data, historical traffic flow, and weather conditions to optimize signal timings and reduce congestion. The model is developed in a controlled environment and then pushed to production using MLOps practices such as automated data pipelines, model validation, deployment workflows, and real-time monitoring. Examine the risks involved when migrating this ML system from development to production, focusing on data reliability issues, model drift, integration with IoT devices, latency challenges, and security threats. Justify the importance of selecting a suitable runtime environment to ensure low-latency, scalable, and reproducible ML operations.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.5277,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1.3",
+      "part": "A",
+      "main": 1,
+      "question": "Why is a subject matter expert needed at the start of an ML project? Give one reason.",
+      "marks": 2,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "subject matter expert",
+      "blueprint": "a1-sme",
+      "family": "a1-sme",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1546,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-2b",
+        "closest_past_question": "A health-tech company is developing a machine learning system to predict patient readmission risk for hospitals. The MLOps team includes data scientists, data engineers, DevOps specialists, and a Subject Matter Expert (SME), a senior clinician with deep medical domain knowledge. List down the role of the SME in this scenario.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.5287,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.4",
+      "part": "A",
+      "main": 1,
+      "question": "In champion/challenger evaluation, which model's predictions are shown to users?",
+      "marks": 1,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "champion/challenger",
+      "blueprint": "a4-champion",
+      "family": "online-eval",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0668,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_4",
+        "closest_past_question": "A company wants to deploy a new ML model without interrupting users. Which MLOps practice should be used?",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.3798,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.5",
+      "part": "A",
+      "main": 1,
+      "question": "A bank has 300 models in production but no list of them. Name the MLOps capability that is missing.",
+      "marks": 1,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "model inventory",
+      "blueprint": "a1-inventory",
+      "family": "a1-inventory",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1134,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-3a",
+        "closest_past_question": "Elaborate the key considerations when preparing machine learning models for production deployment.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.513,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.6",
+      "part": "A",
+      "main": 1,
+      "question": "How does Google's GBoard keyboard improve its model without sending raw typing data to a central server?",
+      "marks": 2,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "edge iteration",
+      "blueprint": "a2-gboard",
+      "family": "edge",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0725,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-3b",
+        "closest_past_question": "How does experimentation in model development help improve machine learning outcomes? Illustrate with an example.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.5406,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.7",
+      "part": "A",
+      "main": 1,
+      "question": "How can a deployed model leak information about its training data? Give one example.",
+      "marks": 2,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "model leakage",
+      "blueprint": "a3-leakage",
+      "family": "misuse",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0778,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B22-3b",
+        "closest_past_question": "Explore the various information available in an event log.",
+        "closest_past_exam": "Improvement CIE"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.4586,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.8",
+      "part": "A",
+      "main": 1,
+      "question": "List the four principles of model risk management defined by the UK PRA.",
+      "marks": 2,
+      "bt": 1,
+      "bt_name": "Remember",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "model risk management",
+      "blueprint": "a5-pra",
+      "family": "mrm",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0982,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-5b",
+        "closest_past_question": "Explain the concept of model risk evaluation and discuss the major origins of ML model risk.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.5966,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1.9",
+      "part": "A",
+      "main": 1,
+      "question": "Give two advantages of using a logging facility over print() statements.",
+      "marks": 2,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "logging vs print",
+      "blueprint": "a5-logging-print",
+      "family": "py-logging",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0582,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-9b",
+        "closest_past_question": "How does logging enhance observability in machine learning operations, and what are the key components of effective logging in Python?",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 1,
+        "confidence": 0.6399,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1.10",
+      "part": "A",
+      "main": 1,
+      "question": "State the bias-variance trade-off.",
+      "marks": 2,
+      "bt": 1,
+      "bt_name": "Remember",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "bias and variance",
+      "blueprint": "a2-bias-variance",
+      "family": "bias-variance",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B22-A1",
+        "closest_past_question": "CI/CD stands for ____.",
+        "closest_past_exam": "CIE 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 1,
+        "confidence": 0.593,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "1.11",
+      "part": "A",
+      "main": 1,
+      "question": "Name two univariate statistical tests used to detect input drift.",
+      "marks": 2,
+      "bt": 1,
+      "bt_name": "Remember",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "univariate drift tests",
+      "blueprint": "a4-univariate",
+      "family": "drift-tests",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1051,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B22-4",
+        "closest_past_question": "A large financial institution implemented a machine learning model to detect fraudulent transactions. The model was trained on historical transaction data, including features such as transaction amount, merchant category, user location, and transaction time. Over time, the institution noticed a decline in the model's accuracy. The institution believed data drift was one of the primary reasons for model degradation. (i) What are the causes for input drift detection? (ii) What are the different techniques to handle them?",
+        "closest_past_exam": "Improvement CIE"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 1,
+        "confidence": 0.855,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "2a",
+      "part": "B",
+      "main": 2,
+      "question": "Assess the risk of an automated short-answer scoring model at an ed-tech platform using the probability and the impact of a model failure, given that a biased score can affect a student's internal assessment. Recommend the level of MLOps rigour the team should adopt and justify your recommendation.",
+      "marks": 10,
+      "bt": 5,
+      "bt_name": "Evaluate",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "risk-based rigour",
+      "blueprint": "u1-scenario-risk-rigour",
+      "family": "risk-rigour",
+      "domain": "edtech",
+      "novelty": {
+        "max_similarity": 0.085,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B22-A4",
+        "closest_past_question": "____ and ____ metrics can be used to assess risk.",
+        "closest_past_exam": "CIE 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.7825,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "2b",
+      "part": "B",
+      "main": 2,
+      "question": "Compare DataOps and MLOps in terms of goals, assets managed and the teams involved. Explain where the two meet in a production ML system with an example.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO1",
+      "unit": 1,
+      "topic": "DataOps vs MLOps",
+      "blueprint": "u1-dataops",
+      "family": "dataops",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0738,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_2",
+        "closest_past_question": "Identify the challenge that arises when there is a communication gap between data science teams and software engineering teams.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.4971,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3a",
+      "part": "B",
+      "main": 3,
+      "question": "Demonstrate how an experiment-tracking tool such as MLflow records parameters, metrics and artifacts for each training run. Show how this record helps a team pick the model to deploy.",
+      "marks": 6,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "experiment tracking",
+      "blueprint": "u2-experiment-tracking",
+      "family": "u2-experiment-tracking",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0507,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B23-5",
+        "closest_past_question": "An e-commerce retailer is experiencing low customer engagement, high cart abandonment rates, and difficulty helping shoppers discover relevant products. The company decides to implement a machine learning-based recommendation system to personalize product suggestions across its website and mobile app. (i) Identify the major business challenges that the retailer is facing and explain how machine learning models could address them. (ii) Draw the MLOps pipeline architecture and explain how an MLOps pipeline can support model development by enabling experiment tracking, version control and reproducibility. (iii) What are the different MLOps tools you would choose for MLOps development? Justify the selection.",
+        "closest_past_exam": "Improvement Test"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.6874,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3b",
+      "part": "B",
+      "main": 3,
+      "question": "A metro-rail operator is building a platform-crowding prediction model from ticket-gate counts, CCTV head-counts and the train timetable. Apply feature engineering techniques (derivatives, enrichment, encoding and combination) to propose useful features, and explain how a feature store keeps them consistent between training and serving.",
+      "marks": 10,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "feature engineering in a scenario",
+      "blueprint": "u2-scenario-features",
+      "family": "feature-store",
+      "domain": "metro",
+      "novelty": {
+        "max_similarity": 0.0997,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-4b",
+        "closest_past_question": "What is the importance of feature engineering in machine learning? Provide examples of commonly used techniques.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.8259,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4a",
+      "part": "B",
+      "main": 4,
+      "question": "Explain data governance and process governance in MLOps. Discuss how GDPR principles shape the way training data is collected, stored and used.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "data and process governance",
+      "blueprint": "u2-data-process-gov",
+      "family": "gdpr",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.122,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-5a",
+        "closest_past_question": "Explain how reproducibility and auditability support governance in MLOps systems.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.4924,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "4b",
+      "part": "B",
+      "main": 4,
+      "question": "A UPI payments company is building a real-time transaction fraud scorer using transaction metadata, device fingerprints and merchant history. Analyse the data-quality, labelling and representativeness problems the team is likely to face, and propose how each would be caught before training.",
+      "marks": 10,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO2",
+      "unit": 2,
+      "topic": "data constraints in a scenario",
+      "blueprint": "u2-scenario-data",
+      "family": "u2-scenario-data",
+      "domain": "upi",
+      "novelty": {
+        "max_similarity": 0.0597,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B22-4",
+        "closest_past_question": "A large financial institution implemented a machine learning model to detect fraudulent transactions. The model was trained on historical transaction data, including features such as transaction amount, merchant category, user location, and transaction time. Over time, the institution noticed a decline in the model's accuracy. The institution believed data drift was one of the primary reasons for model degradation. (i) What are the causes for input drift detection? (ii) What are the different techniques to handle them?",
+        "closest_past_exam": "Improvement CIE"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.4836,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5a",
+      "part": "B",
+      "main": 5,
+      "question": "Prepare a pre-production quality-assurance checklist for a classification model covering data validation, unit tests for feature code, performance thresholds and robustness tests.",
+      "marks": 6,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "pre-production QA",
+      "blueprint": "u3-qa-checklist",
+      "family": "test-design",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0921,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-1_5",
+        "closest_past_question": "Differentiate between data validation and process standardization in ML governance.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.5613,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5b",
+      "part": "B",
+      "main": 5,
+      "question": "A credit-scoring model trained only on urban branches is about to be used in rural branches. Analyse the risks and propose the tests that must pass before release.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "risk of a new population",
+      "blueprint": "u3-population-shift-risk",
+      "family": "u3-population-shift-risk",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0404,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B22-4",
+        "closest_past_question": "A large financial institution implemented a machine learning model to detect fraudulent transactions. The model was trained on historical transaction data, including features such as transaction amount, merchant category, user location, and transaction time. Over time, the institution noticed a decline in the model's accuracy. The institution believed data drift was one of the primary reasons for model degradation. (i) What are the causes for input drift detection? (ii) What are the different techniques to handle them?",
+        "closest_past_exam": "Improvement CIE"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.4419,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5c",
+      "part": "B",
+      "main": 5,
+      "question": "Apply two defences against data poisoning to a model that is retrained every week from user feedback, and explain what each defence catches.",
+      "marks": 4,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "defending against poisoning",
+      "blueprint": "u3-poisoning-defence",
+      "family": "adversarial",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0833,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-6b",
+        "closest_past_question": "Explain machine learning security with emphasis on adversarial and data poisoning attacks. How can MLOps mitigate these risks?",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.7136,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "6a",
+      "part": "B",
+      "main": 6,
+      "question": "Explain the tooling and performance considerations when a model built in Python must run in a Java-based or latency-critical production environment. Give an example of converting a model to ONNX or PMML.",
+      "marks": 8,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "tooling and performance considerations",
+      "blueprint": "u3-format-conversion",
+      "family": "runtime",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0721,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B23-4",
+        "closest_past_question": "Explain the role of monitoring and observability in cloud-based MLOps. How do logging practices, particularly in Python, contribute to identifying and addressing model performance issues?",
+        "closest_past_exam": "Improvement Test"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.4699,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "6b",
+      "part": "B",
+      "main": 6,
+      "question": "Explain subpopulation analysis and its role in checking model fairness before release. Illustrate with an example where overall accuracy hides a poorly served group.",
+      "marks": 8,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO3",
+      "unit": 3,
+      "topic": "subpopulation analysis",
+      "blueprint": "u3-subpopulation",
+      "family": "subpopulation",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1021,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-3b",
+        "closest_past_question": "How does experimentation in model development help improve machine learning outcomes? Illustrate with an example.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.6028,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "7a",
+      "part": "B",
+      "main": 7,
+      "question": "The agritech start-up KrishiSense has retrained a crop-disease image classifier served through a farmer-facing mobile app and must release it while farmers and agronomists across three states keep using the current version. Note that results are expected within five seconds on a 3G connection. Analyse which release strategy suits this setting and design the step-by-step cut-over, including the signal that would trigger a rollback.",
+      "marks": 8,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "release plan in a scenario",
+      "blueprint": "u4-scenario-release",
+      "family": "release-rollback",
+      "domain": "agritech",
+      "novelty": {
+        "max_similarity": 0.028,
+        "closest_past_id": "RVCE-AI254TA-CIE3-B23-5",
+        "closest_past_question": "An e-commerce retailer is experiencing low customer engagement, high cart abandonment rates, and difficulty helping shoppers discover relevant products. The company decides to implement a machine learning-based recommendation system to personalize product suggestions across its website and mobile app. (i) Identify the major business challenges that the retailer is facing and explain how machine learning models could address them. (ii) Draw the MLOps pipeline architecture and explain how an MLOps pipeline can support model development by enabling experiment tracking, version control and reproducibility. (iii) What are the different MLOps tools you would choose for MLOps development? Justify the selection.",
+        "closest_past_exam": "Improvement Test"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.6819,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "7b",
+      "part": "B",
+      "main": 7,
+      "question": "Explain the role of a model evaluation store in MLOps and the information each logged version of a logical model must carry.",
+      "marks": 8,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "model evaluation store",
+      "blueprint": "u4-evaluation-store",
+      "family": "eval-store",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1123,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-4a",
+        "closest_past_question": "Compare different model evaluation metrics used in ML.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.6646,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "8a",
+      "part": "B",
+      "main": 8,
+      "question": "Prepare the layout of a monitoring dashboard for a medicine-demand forecasting model. Identify the panels the on-call engineer at a hospital pharmacy chain must see first and the alert each panel should raise.",
+      "marks": 8,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "monitoring dashboard",
+      "blueprint": "u4-scenario-dashboard",
+      "family": "monitoring-signals",
+      "domain": "pharmacy",
+      "novelty": {
+        "max_similarity": 0.0715,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-2a",
+        "closest_past_question": "A retail company, TrendMart, aims to improve inventory management using a machine learning demand forecasting model. The forecasting depends on seasonal sales trends, promotions, supply chain delays, and market fluctuations. TrendMart struggled with pipeline maintenance due to frequent retraining needs and integration issues with the existing ERP system. Draw a neat diagram of the MLOps pipeline and explain how you would design, integrate, and automate an end-to-end MLOps system for accurate and scalable demand forecasting.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.5781,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "8b",
+      "part": "B",
+      "main": 8,
+      "question": "\"Not every drift alarm should lead to retraining.\" Examine this statement using the cases of a broken upstream data feed and out-of-scope input traffic.",
+      "marks": 8,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "drift that should not trigger retraining",
+      "blueprint": "u4-not-every-drift",
+      "family": "drift-investigation",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0464,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-5",
+        "closest_past_question": "A smart-city project deploys an ML-based traffic prediction system that uses live sensor data, historical traffic flow, and weather conditions to optimize signal timings and reduce congestion. The model is developed in a controlled environment and then pushed to production using MLOps practices such as automated data pipelines, model validation, deployment workflows, and real-time monitoring. Examine the risks involved when migrating this ML system from development to production, focusing on data reliability issues, model drift, integration with IoT devices, latency challenges, and security threats. Justify the importance of selecting a suitable runtime environment to ensure low-latency, scalable, and reproducible ML operations.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5278,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "9a",
+      "part": "B",
+      "main": 9,
+      "question": "Explain how data lineage and an immutable audit trail let an auditor reconstruct which data, code and model version produced a particular prediction.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "lineage and audit trails",
+      "blueprint": "u5-lineage",
+      "family": "u5-lineage",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0421,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B22-2b",
+        "closest_past_question": "Criticise the effect of reproducing code and environment during the ML model development phase.",
+        "closest_past_exam": "CIE 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.7248,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "9b",
+      "part": "B",
+      "main": 9,
+      "question": "Apply the eight-step MLOps governance template to an hourly grid-load forecasting model at a state electricity distribution company. Show what each step produces for this use case, keeping in mind that under-forecasting causes load shedding across entire feeders.",
+      "marks": 10,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "governance template in a scenario",
+      "blueprint": "u5-scenario-template",
+      "family": "gov-template",
+      "domain": "grid",
+      "novelty": {
+        "max_similarity": 0.0675,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-9a",
+        "closest_past_question": "What are the key elements of responsible AI in the context of MLOps governance? Discuss how governance can be matched with risk levels and provide examples of regulations driving MLOps governance practices.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.9626,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "10a",
+      "part": "B",
+      "main": 10,
+      "question": "Compare drift monitoring in AWS SageMaker (data capture, baseline job and constraint violations) with dataset monitors in Azure ML. Examine which suits a team that needs email alerts on drift.",
+      "marks": 10,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "cloud drift monitoring",
+      "blueprint": "u5-sagemaker-azure",
+      "family": "cloud-monitoring",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1491,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_10",
+        "closest_past_question": "Give any two features of monitoring using Azure ML.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.401,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "10b",
+      "part": "B",
+      "main": 10,
+      "question": "Illustrate a sign-off workflow for promoting a model to production, naming who approves at each step and what evidence they must see.",
+      "marks": 6,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "approval workflow",
+      "blueprint": "u5-approval-workflow",
+      "family": "u5-approval-workflow",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0822,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-5b",
+        "closest_past_question": "Explain the significance of the runtime environment in ML model production with a real-world example.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.4994,
+        "agrees": true,
+        "exact": false
+      }
+    }
+  ],
+  "analytics": {
+    "total_marks": 100,
+    "printed_marks": 164,
+    "marks_by_bt": {
+      "L1": 8,
+      "L2": 54,
+      "L3": 50,
+      "L4": 42,
+      "L5": 10
+    },
+    "marks_by_co": {
+      "CO1": 21,
+      "CO2": 36,
+      "CO3": 36,
+      "CO4": 35,
+      "CO5": 36
+    },
+    "higher_order_marks": 102,
+    "max_past_similarity": 0.1546,
+    "model_agreement": 30,
+    "needs_review": [],
+    "candidates_considered": 280,
+    "rejected_as_too_similar": 4,
+    "rejected_examples": [
+      {
+        "question": "Discuss the need for reproducibility and auditability when building an MLOps pipeline.",
+        "similarity": 1.0,
+        "closest_past_question": "Discuss the need for reproducibility and auditability in building an MLOps pipeline.",
+        "closest_past_exam": "CIE 2"
+      },
+      {
+        "question": "Explain the difference between batch and real-time model deployment with suitable examples.",
+        "similarity": 0.8167,
+        "closest_past_question": "Explain the difference between batch and real-time model deployment with examples.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      {
+        "question": "Explain the feedback loop in MLOps and describe its stages in improving model performance.",
+        "similarity": 0.7901,
+        "closest_past_question": "Explain the feedback loop in MLOps. Describe its stages and role in improving model performance over time.",
+        "closest_past_exam": "Improvement Test"
+      },
+      {
+        "question": "Name any two of the five key elements of responsible AI.",
+        "similarity": 0.4948,
+        "closest_past_question": "List the different elements of Responsible AI. Elaborate any two.",
+        "closest_past_exam": "Improvement CIE"
+      }
+    ],
+    "objective": 72.556
+  },
+  "provenance": {
+    "exam": "SEE",
+    "units": null,
+    "seed": 42,
+    "generated_at": "2026-11-30T13:15:44+00:00",
+    "model": "questioncraft_cie_bloom_classifier",
+    "model_version": 3,
+    "blueprint_hash": "a7ef76dd8fa12deba6c7492d52e9c32c",
+    "past_paper_count": 118,
+    "novelty_threshold": 0.45,
+    "solver": "scipy.optimize.milp (HiGHS)"
+  },
+  "approval": null
+}

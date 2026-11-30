@@ -225,227 +225,113 @@ def _see_front(paper: dict) -> list:
     q_style = _c(10.5, align=0, lead=13.5)
     story: list = []
 
-    if h["style"] == "2023":
-        right = [
-            Paragraph(f"<b>Question Paper ID: {h['paper_ref']}</b>", _c(11, align=2)),
-            Spacer(1, 6),
-            Paragraph(f"<b>Course Code: {h['course_code']}</b>", _c(11, align=2)),
-            Spacer(1, 6),
-            _usn_boxes(),
-        ]
-        top = Table([[_letterhead_small(h["institution"]), right]], colWidths=[80 * mm, 94 * mm])
-        top.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ]
-            )
-        )
-        story += [
-            top,
-            Spacer(1, 4),
-            Paragraph("<b>RV College of Engineering</b>", _c(12.5)),
-            Spacer(1, 5),
-            Paragraph("<b>(An Autonomous Institution Affiliated to VTU)</b>", _c(11)),
-            Paragraph("R V Vidyanikethan Post", _c(10.5)),
-            Paragraph("Mysuru Road Bengaluru - 560 059", _c(10.5)),
-            Spacer(1, 10),
-            Paragraph(f"<b>{_esc(h['exam_line'])}</b>", _c(11)),
-            Spacer(1, 6),
-            Paragraph(f"<b>{h['department'].upper()}</b>", _c(6.5)),
-            Spacer(1, 4),
-        ]
-        mid = Table(
+    right = [
+        Paragraph(f"<b>Question Paper ID: {h['paper_ref']}</b>", _c(11, align=2)),
+        Spacer(1, 6),
+        Paragraph(f"<b>Course Code: {h['course_code']}</b>", _c(11, align=2)),
+        Spacer(1, 6),
+        _usn_boxes(),
+    ]
+    top = Table([[_letterhead_small(h["institution"]), right]], colWidths=[80 * mm, 94 * mm])
+    top.setStyle(
+        TableStyle(
             [
-                [
-                    Paragraph(f"<b>Time : {h['time']}</b>", _c(10.5, align=0)),
-                    Paragraph(f"<b>{_esc(h['course_title'])}</b>", _c(13)),
-                    Paragraph(f"<b>Maximum Marks : {h['max_marks']}</b>", _c(10, align=2)),
-                ]
-            ],
-            colWidths=[42 * mm, 90 * mm, 42 * mm],
-        )
-        mid.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ]
-            )
-        )
-        story += [
-            mid,
-            Paragraph("<b><i>Instructions to the students</i></b>", _c(10.5, align=0)),
-            Spacer(1, 4),
-        ]
-        story += [
-            Paragraph(f"{i}. {_esc(t)}", _c(10, align=0, lead=12.5))
-            for i, t in enumerate(h["instructions"], 1)
-        ]
-        story += [Spacer(1, 10), Paragraph("<b>Part A</b>", _c(11.5)), Spacer(1, 6)]
-
-        head = [
-            Paragraph("<b>Question No</b>", _c(10.5)),
-            Paragraph("<b>Question</b>", _c(10.5)),
-        ] + [Paragraph(f"<b>{c}</b>", _c(10.5)) for c in cols]
-        rows = [head] + [
-            [Paragraph(q["no"], _c(10.5)), Paragraph(_esc(q["question"]), q_style)]
-            + [Paragraph(v, _c(10.5)) for v in _cols(q, cols)]
-            for q in part_a
-        ]
-        ta = Table(rows, colWidths=[20 * mm, 124 * mm, 10 * mm, 10 * mm, 10 * mm], repeatRows=1)
-        ta.setStyle(
-            TableStyle(
-                [
-                    ("LINEBELOW", (0, 0), (-1, -1), 0.4, LIGHT),
-                    ("LINEAFTER", (0, 0), (-2, -1), 0.4, LIGHT),
-                    ("BOX", (0, 0), (-1, -1), 0.4, LIGHT),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ]
-            )
-        )
-        story += [ta, PageBreak(), Paragraph("<b>Part B</b>", _c(11.5)), Spacer(1, 6)]
-
-        rows = [
-            [Paragraph("<b>Question No</b>", _c(10.5)), Paragraph("<b>Question</b>", _c(10.5))]
-            + [Paragraph(f"<b>{c}</b>", _c(10.5)) for c in cols]
-        ]
-        styles = [
-            ("LINEAFTER", (0, 0), (-2, -1), 0.4, LIGHT),
-            ("BOX", (0, 0), (-1, -1), 0.4, LIGHT),
-            ("LINEBELOW", (0, 0), (-1, 0), 0.6, INK),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ]
-        or_after = {a for a, _ in layout["or_pairs"]}
-        for main in layout["part_b"]:
-            for q in by_main.get(main["no"], []):
-                rows.append(
-                    [Paragraph(q["no"], _c(10.5)), Paragraph(_esc(q["question"]), q_style)]
-                    + [Paragraph(v, _c(10.5)) for v in _cols(q, cols)]
-                )
-            styles.append(("LINEBELOW", (0, len(rows) - 1), (-1, len(rows) - 1), 1.1, INK))
-            if main["no"] in or_after:
-                rows.append(["", Paragraph("<b>OR</b>", _c(10.5)), "", "", ""])
-                styles.append(("LINEBELOW", (0, len(rows) - 1), (-1, len(rows) - 1), 1.1, INK))
-        tb = Table(rows, colWidths=[20 * mm, 124 * mm, 10 * mm, 10 * mm, 10 * mm], repeatRows=1)
-        tb.setStyle(TableStyle(styles))
-        story.append(tb)
-    else:  # 2022 batch layout
-        right = [
-            Paragraph(f"<b>{h['course_code']}</b>", _c(11, align=2)),
-            Spacer(1, 6),
-            _usn_boxes(58),
-        ]
-        top = Table(
-            [[_emblem(16), right]] if EMBLEM.exists() else [["", right]],
-            colWidths=[40 * mm, 134 * mm],
-        )
-        top.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ]
-            )
-        )
-        story += [
-            top,
-            Spacer(1, 2),
-            Paragraph(
-                '<b>RV COLLEGE OF ENGINEERING<super><font size="7">®</font></super></b>', _c(14)
-            ),
-            Paragraph("<b>(An Autonomous Institution affiliated to VTU)</b>", _c(11.5)),
-            Paragraph(f"<b>{_esc(h['exam_line'])}</b>", _c(11.5)),
-            Paragraph(f"<b>{h['department']}</b>", _c(11)),
-            Paragraph(f"<b>{h['course_title'].upper()}</b>", _c(12.5)),
-            Spacer(1, 2),
-        ]
-        tm = Table(
-            [
-                [
-                    Paragraph(f"<b><i>Time: {h['time']}</i></b>", _c(11, align=0)),
-                    Paragraph(f"<b><i>Maximum Marks: {h['max_marks']}</i></b>", _c(11, align=2)),
-                ]
-            ],
-            colWidths=[87 * mm, 87 * mm],
-        )
-        tm.setStyle(
-            TableStyle(
-                [("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]
-            )
-        )
-        story += [tm, Paragraph("<b><i>Instructions to candidates:</i></b>", _c(11, align=0))]
-        story += [
-            Paragraph(
-                f"{i}. {_esc(t)}",
-                ParagraphStyle(
-                    f"ins{i}", parent=_c(11, align=4, lead=14), leftIndent=16, firstLineIndent=-10
-                ),
-            )
-            for i, t in enumerate(h["instructions"], 1)
-        ]
-        story.append(Spacer(1, 10))
-
-        hdr = Table(
-            [[Paragraph("<b>PART-A</b>", _c(11.5))] + [Paragraph(c, _c(11)) for c in cols]],
-            colWidths=[144 * mm, 10 * mm, 10 * mm, 10 * mm],
-        )
-        story += [hdr]
-        rows = []
-        for i, q in enumerate(part_a):
-            rows.append(
-                [
-                    Paragraph("1" if i == 0 else "", _c(11)),
-                    Paragraph(q["no"], _c(11)),
-                    Paragraph(_esc(q["question"]), _c(11, align=4, lead=14)),
-                ]
-                + [Paragraph(v, _c(11)) for v in _cols(q, cols)]
-            )
-        ta = Table(rows, colWidths=[10 * mm, 14 * mm, 120 * mm, 10 * mm, 10 * mm, 10 * mm])
-        ta.setStyle(
-            TableStyle(
-                [
-                    ("BOX", (0, 0), (-1, -1), 0.8, INK),
-                    ("LINEAFTER", (2, 0), (-2, -1), 0.8, INK),
-                    ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-                    ("VALIGN", (0, 0), (1, -1), "TOP"),
-                ]
-            )
-        )
-        story += [ta, Spacer(1, 14), Paragraph("<b>PART-B</b>", _c(11.5)), Spacer(1, 6)]
-
-        rows, styles = [], [
-            ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-            ("VALIGN", (0, 0), (1, -1), "TOP"),
-        ]
-        or_after = {a for a, _ in layout["or_pairs"]}
-        for main in layout["part_b"]:
-            first = len(rows)
-            for j, q in enumerate(by_main.get(main["no"], [])):
-                rows.append(
-                    [
-                        Paragraph(str(main["no"]) if j == 0 else "", _c(11)),
-                        Paragraph(q["no"][-1], _c(11)),
-                        Paragraph(_esc(q["question"]), _c(11, align=4, lead=14)),
-                    ]
-                    + [Paragraph(v, _c(11)) for v in _cols(q, cols)]
-                )
-            if main["no"] in or_after:
-                rows.append(["", "", Paragraph("<b>OR</b>", _c(11)), "", "", ""])
-            last = len(rows) - 1
-            styles += [
-                ("BOX", (0, first), (-1, last), 0.8, INK),
-                ("LINEAFTER", (2, first), (-2, last), 0.8, INK),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
             ]
-        tb = Table(rows, colWidths=[10 * mm, 10 * mm, 124 * mm, 10 * mm, 10 * mm, 10 * mm])
-        tb.setStyle(TableStyle(styles))
-        story.append(tb)
+        )
+    )
+    story += [
+        top,
+        Spacer(1, 4),
+        Paragraph("<b>RV College of Engineering</b>", _c(12.5)),
+        Spacer(1, 5),
+        Paragraph("<b>(An Autonomous Institution Affiliated to VTU)</b>", _c(11)),
+        Paragraph("R V Vidyanikethan Post", _c(10.5)),
+        Paragraph("Mysuru Road Bengaluru - 560 059", _c(10.5)),
+        Spacer(1, 10),
+        Paragraph(f"<b>{_esc(h['exam_line'])}</b>", _c(11)),
+        Spacer(1, 6),
+        Paragraph(f"<b>{h['department'].upper()}</b>", _c(6.5)),
+        Spacer(1, 4),
+    ]
+    mid = Table(
+        [
+            [
+                Paragraph(f"<b>Time : {h['time']}</b>", _c(10.5, align=0)),
+                Paragraph(f"<b>{_esc(h['course_title'])}</b>", _c(13)),
+                Paragraph(f"<b>Maximum Marks : {h['max_marks']}</b>", _c(10, align=2)),
+            ]
+        ],
+        colWidths=[42 * mm, 90 * mm, 42 * mm],
+    )
+    mid.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
+    story += [
+        mid,
+        Paragraph("<b><i>Instructions to the students</i></b>", _c(10.5, align=0)),
+        Spacer(1, 4),
+    ]
+    story += [
+        Paragraph(f"{i}. {_esc(t)}", _c(10, align=0, lead=12.5))
+        for i, t in enumerate(h["instructions"], 1)
+    ]
+    story += [Spacer(1, 10), Paragraph("<b>Part A</b>", _c(11.5)), Spacer(1, 6)]
 
+    head = [
+        Paragraph("<b>Question No</b>", _c(10.5)),
+        Paragraph("<b>Question</b>", _c(10.5)),
+    ] + [Paragraph(f"<b>{c}</b>", _c(10.5)) for c in cols]
+    rows = [head] + [
+        [Paragraph(q["no"], _c(10.5)), Paragraph(_esc(q["question"]), q_style)]
+        + [Paragraph(v, _c(10.5)) for v in _cols(q, cols)]
+        for q in part_a
+    ]
+    ta = Table(rows, colWidths=[20 * mm, 124 * mm, 10 * mm, 10 * mm, 10 * mm], repeatRows=1)
+    ta.setStyle(
+        TableStyle(
+            [
+                ("LINEBELOW", (0, 0), (-1, -1), 0.4, LIGHT),
+                ("LINEAFTER", (0, 0), (-2, -1), 0.4, LIGHT),
+                ("BOX", (0, 0), (-1, -1), 0.4, LIGHT),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
+    story += [ta, PageBreak(), Paragraph("<b>Part B</b>", _c(11.5)), Spacer(1, 6)]
+
+    rows = [
+        [Paragraph("<b>Question No</b>", _c(10.5)), Paragraph("<b>Question</b>", _c(10.5))]
+        + [Paragraph(f"<b>{c}</b>", _c(10.5)) for c in cols]
+    ]
+    styles = [
+        ("LINEAFTER", (0, 0), (-2, -1), 0.4, LIGHT),
+        ("BOX", (0, 0), (-1, -1), 0.4, LIGHT),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.6, INK),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ]
+    or_after = {a for a, _ in layout["or_pairs"]}
+    for main in layout["part_b"]:
+        for q in by_main.get(main["no"], []):
+            rows.append(
+                [Paragraph(q["no"], _c(10.5)), Paragraph(_esc(q["question"]), q_style)]
+                + [Paragraph(v, _c(10.5)) for v in _cols(q, cols)]
+            )
+        styles.append(("LINEBELOW", (0, len(rows) - 1), (-1, len(rows) - 1), 1.1, INK))
+        if main["no"] in or_after:
+            rows.append(["", Paragraph("<b>OR</b>", _c(10.5)), "", "", ""])
+            styles.append(("LINEBELOW", (0, len(rows) - 1), (-1, len(rows) - 1), 1.1, INK))
+    tb = Table(rows, colWidths=[20 * mm, 124 * mm, 10 * mm, 10 * mm, 10 * mm], repeatRows=1)
+    tb.setStyle(TableStyle(styles))
+    story.append(tb)
     story += [
         Spacer(1, 10),
         Paragraph(

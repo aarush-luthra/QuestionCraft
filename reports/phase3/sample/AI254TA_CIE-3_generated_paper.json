@@ -1,0 +1,304 @@
+{
+  "paper_id": "CIE-3-20261130-131543-s7",
+  "status": "draft",
+  "format": "cie",
+  "layout": null,
+  "header": {
+    "institution": "RV College of Engineering",
+    "department": "Department of Artificial Intelligence and Machine Learning",
+    "test": "Improvement Test",
+    "date": "30/11/2026",
+    "semester": "V",
+    "program": "UG",
+    "max_marks": 50,
+    "duration": "1\u00bd Hrs",
+    "course_title": "Machine Learning Operations [MLOps]",
+    "course_code": "AI254TA"
+  },
+  "questions": [
+    {
+      "no": "1a",
+      "question": "Prepare the main sections of a model card for a deployed classifier and explain how each section supports governance reviews.",
+      "marks": 4,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "model cards",
+      "blueprint": "u5-model-card",
+      "family": "u5-model-card",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0399,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-1_2",
+        "closest_past_question": "Why is continuous monitoring important for deployed ML models?",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.3962,
+        "agrees": true,
+        "exact": false
+      }
+    },
+    {
+      "no": "1b",
+      "question": "Discuss the new wave of AI-specific regulations and guidelines, such as the EU framework for trustworthy AI, and their impact on how ML models are built and operated.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "AI-specific regulations",
+      "blueprint": "u5-ai-regulations",
+      "family": "u5-ai-regulations",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0842,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-10a",
+        "closest_past_question": "With a neat diagram, discuss Amazon cloud ML integration with ML models.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.7847,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "2a",
+      "question": "Explain how data lineage and an immutable audit trail let an auditor reconstruct which data, code and model version produced a particular prediction.",
+      "marks": 4,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "lineage and audit trails",
+      "blueprint": "u5-lineage",
+      "family": "u5-lineage",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.039,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B22-2b",
+        "closest_past_question": "Criticise the effect of reproducing code and environment during the ML model development phase.",
+        "closest_past_exam": "CIE 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.7248,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "2b",
+      "question": "Explain the four principles of model risk management defined for financial institutions (model definition, risk governance, life-cycle management and effective challenge) and how MLOps supports each.",
+      "marks": 6,
+      "bt": 2,
+      "bt_name": "Understand",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "model risk management principles",
+      "blueprint": "u5-mrm-principles",
+      "family": "mrm",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1192,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-5b",
+        "closest_past_question": "Explain the concept of model risk evaluation and discuss the major origins of ML model risk.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 2,
+        "confidence": 0.814,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3a",
+      "question": "A metro-rail operator notices that a platform-crowding prediction model has become less reliable since a new line opens and passenger routes shift overnight. Analyse which kinds of drift are likely to be involved, explain how each would be detected from the monitoring data, and decide whether retraining alone will fix the problem.",
+      "marks": 6,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "drift investigation in a scenario",
+      "blueprint": "u4-scenario-drift",
+      "family": "drift-investigation",
+      "domain": "metro",
+      "novelty": {
+        "max_similarity": 0.0302,
+        "closest_past_id": "RVCE-AI254TA-CIE1-B23-3",
+        "closest_past_question": "A national bank has deployed a Credit Risk Prediction ML model that assesses whether a customer is likely to default on a loan. Initially, the model performs well with an accuracy of 92%. However, after six months, the following issues arise: the model begins misclassifying new types of customers due to changes in economic conditions; incorrect predictions start leading to financial losses and biased lending decisions; the operations team finds it difficult to trace which model version is running in production; data quality issues (missing or inconsistent customer data) cause the model's reliability to drop. Analyse the various risks associated with deploying machine learning models in a banking environment, and explain how these risks can be identified, assessed, and mitigated to ensure trust, compliance, and consistent performance. Depict the risk matrix to support your answer.",
+        "closest_past_exam": "Test 1"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.8309,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "3b",
+      "question": "Examine the factors that decide whether a model should be served as a real-time API or as a scheduled batch job, considering latency, cost and freshness of features.",
+      "marks": 4,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "choosing a serving mode",
+      "blueprint": "u4-online-batch-choice",
+      "family": "serving-mode",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.1019,
+        "closest_past_id": "RVCE-AI254TA-SEE-B22-1_8",
+        "closest_past_question": "Explain the difference between batch and real-time model deployment with examples.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.5937,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4a",
+      "question": "Apply the idea of continuous integration to a machine learning repository by listing the automated checks you would place on every commit, separating code tests, data tests and model tests.",
+      "marks": 5,
+      "bt": 3,
+      "bt_name": "Apply",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "tests in an ML CI pipeline",
+      "blueprint": "u4-cicd-ml-tests",
+      "family": "u4-cicd-ml-tests",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.116,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-1_8",
+        "closest_past_question": "Give a reason why a centralized version control system is essential in a continuous integration pipeline.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 3,
+        "confidence": 0.7186,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "4b",
+      "question": "Examine where a human reviewer should sit in an ML decision pipeline for a high-impact use case, and analyse the trade-off between oversight and automation speed.",
+      "marks": 5,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO5",
+      "unit": 5,
+      "topic": "human oversight",
+      "blueprint": "u5-human-in-loop",
+      "family": "u5-human-in-loop",
+      "domain": null,
+      "novelty": {
+        "max_similarity": 0.0428,
+        "closest_past_id": "RVCE-AI254TA-SEE-B23-3a",
+        "closest_past_question": "Discuss the importance of feature selection and its impact on model performance.",
+        "closest_past_exam": "SEE Feb/Mar 2026 (Paper ID 433689)"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.9515,
+        "agrees": true,
+        "exact": true
+      }
+    },
+    {
+      "no": "5",
+      "question": "A motor-insurance company has retrained a claim-triage model that routes claims to fast-track or investigation and must release it while claims officers keep using the current version. Note that triage decisions are needed within one working day. Analyse which release strategy suits this setting and design the step-by-step cut-over, including the signal that would trigger a rollback.",
+      "marks": 10,
+      "bt": 4,
+      "bt_name": "Analyze",
+      "co": "CO4",
+      "unit": 4,
+      "topic": "release plan in a scenario",
+      "blueprint": "u4-scenario-release",
+      "family": "release-rollback",
+      "domain": "insurance",
+      "novelty": {
+        "max_similarity": 0.0291,
+        "closest_past_id": "RVCE-AI254TA-CIE2-B23-4b",
+        "closest_past_question": "Describe the significance of containerization technologies in MLOps and evaluate the challenges faced while working with Docker environments.",
+        "closest_past_exam": "Test 2"
+      },
+      "model_check": {
+        "model_version": 3,
+        "predicted_bt": 4,
+        "confidence": 0.6173,
+        "agrees": true,
+        "exact": true
+      }
+    }
+  ],
+  "analytics": {
+    "total_marks": 50,
+    "printed_marks": 50,
+    "marks_by_bt": {
+      "L2": 16,
+      "L3": 9,
+      "L4": 25
+    },
+    "marks_by_co": {
+      "CO4": 25,
+      "CO5": 25
+    },
+    "higher_order_marks": 34,
+    "max_past_similarity": 0.1192,
+    "model_agreement": 9,
+    "needs_review": [],
+    "candidates_considered": 207,
+    "rejected_as_too_similar": 5,
+    "rejected_examples": [
+      {
+        "question": "Explain the difference between batch and real-time model deployment with suitable examples.",
+        "similarity": 0.803,
+        "closest_past_question": "Explain the difference between batch and real-time model deployment with examples.",
+        "closest_past_exam": "SEE Feb/Mar 2025"
+      },
+      {
+        "question": "Explain the feedback loop in MLOps and describe its stages in improving model performance.",
+        "similarity": 0.7701,
+        "closest_past_question": "Explain the feedback loop in MLOps. Describe its stages and role in improving model performance over time.",
+        "closest_past_exam": "Improvement Test"
+      }
+    ],
+    "objective": 21.532
+  },
+  "provenance": {
+    "exam": "CIE-3",
+    "units": [
+      4,
+      5
+    ],
+    "seed": 7,
+    "generated_at": "2026-11-30T13:15:43+00:00",
+    "model": "questioncraft_cie_bloom_classifier",
+    "model_version": 3,
+    "blueprint_hash": "a7ef76dd8fa12deba6c7492d52e9c32c",
+    "past_paper_count": 118,
+    "novelty_threshold": 0.45,
+    "solver": "scipy.optimize.milp (HiGHS)"
+  },
+  "approval": null
+}
