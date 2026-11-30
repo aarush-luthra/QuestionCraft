@@ -332,8 +332,12 @@ table.data tr[data-feature]:hover td { background: var(--paper-light); }
 .foot__inner { max-width: var(--wrap); margin: 0 auto; padding: var(--s7) var(--s5); display: grid; grid-template-columns: auto 1fr auto; gap: var(--s6); align-items: baseline; font-size: 0.85rem; }
 .wordmark--foot { font-size: 1.6rem; margin: 0; }
 .foot p { margin: 0; color: rgba(243, 237, 225, 0.7); }
-.foot__links { display: flex; gap: var(--s4); }
-.foot__links a { text-underline-offset: 3px; }
+.foot__links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.foot__links a { color: rgba(243, 237, 225, 0.8); text-decoration: underline; text-decoration-color: rgba(243, 237, 225, 0.35); text-underline-offset: 4px; padding: 6px 2px; border-radius: 2px; transition: color .2s var(--ease), text-decoration-color .2s var(--ease); }
+.foot__links a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+.foot__links a:active { opacity: .7; }
+.foot__links a:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+@media (max-width: 760px) { .foot__links { flex-direction: column; gap: 0; } .foot__links a { padding: 10px 0; } }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--paper); padding: 12px 18px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--ease); max-width: min(92vw, 560px); z-index: 60; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
