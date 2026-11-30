@@ -89,7 +89,7 @@ Note: the restored registry versions record metrics only. Phase 2's `setup_clean
 
 ## 1. Data / model drift: induce, detect, monitor
 
-`src/phase3/drift.py` · dashboard §02
+`src/phase3/drift.py` · dashboard §01
 
 * **Induce.** Build an 80-question window and replace a chosen share of it with drifted traffic:
   * `temporal`: real 2023-batch papers.
@@ -120,7 +120,7 @@ Results from the demo:
 
 ## 2. Model versioning and why
 
-`src/phase3/versioning.py` · dashboard §03 · MLflow model `questioncraft_cie_bloom_classifier`
+`src/phase3/versioning.py` · dashboard §02 · MLflow model `questioncraft_cie_bloom_classifier`
 
 | Version | Recipe | Why it exists | Golden F1 | Outcome |
 |---|---|---|---|---|
@@ -137,13 +137,12 @@ Versioning is needed so that any question label can be traced to the exact model
 
 `src/serving/static/` served by FastAPI at `/dashboard`, in cream and black.
 
-The page has five chapters:
+The page has four chapters:
 
-1. Ten live pipeline stages: data → validation → training → gates → registry → serving → monitoring → retraining → paper assembly → governance.
-2. The drift lab: per-feature tests, histograms, prediction mix, run history, live classification.
-3. The version lineage, with train / promote / rollback controls, gate results and model cards.
-4. The paper generator: an RVCE-format preview, novelty evidence, rejected near-repeats, PDF export, approve or reject.
-5. Governance: risk tier, policies, RACI, model and paper checks, and the hash-chained audit trail.
+1. The drift lab: per-feature tests, histograms, prediction mix, run history, live classification.
+2. The version lineage, with train / promote / rollback controls, gate results and model cards.
+3. The paper generator: CIE 1, CIE 2, CIE 3 or SEE in the RVCE format, PDF export, approve or reject. Novelty evidence and rejected near-repeats fold away under the paper.
+4. Governance: risk tier, model and paper checks, the hash-chained audit trail (latest 8 entries), and collapsible policies and RACI.
 
 UI rules applied: two colours only (cream `#F3EDE1` and ink `#141210`), Newsreader italic for accents and Satoshi for text, one motion family (blur-to-focus), status shown by shape and word rather than colour, and no gradients, glows or emoji.
 

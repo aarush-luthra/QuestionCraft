@@ -11,9 +11,10 @@ Part A + Part B with OR choices) in the real SEE layout.
 3. Bloom's check: the Production model from the registry predicts each candidate's
    BT level. Disagreements are kept but flagged for faculty review.
 4. Assembly as an integer linear program (scipy.optimize.milp): fill the RVCE Part-B
-   layout (4+6, 4+6, 6+4, 5+5, 10 = 50 marks) subject to CO coverage, Bloom's mix,
-   one use per blueprint and per scenario domain, and no two near-duplicate
-   questions in the same paper.
+   layout (4+6, 4+6, 6+4, 5+5, 10 = 50 marks) subject to balanced CO marks, Bloom's
+   mix, one use per blueprint and per scenario domain, and no two near-duplicate
+   questions in the same paper. Blueprints already used by an approved paper are
+   picked only when nothing else fits, and every such repeat is reported.
 5. The paper is saved as JSON + PDF with full provenance, in status ``draft``. It
    becomes ``approved`` only through the governance sign-off step.
 """
@@ -36,6 +37,8 @@ from src.phase3.blueprints import BLUEPRINTS, fits_see_slot, render_all, render_
 from src.phase3.corpus import load_config, mlops_past_questions, state_dir
 
 BT_NAMES = {1: "Remember", 2: "Understand", 3: "Apply", 4: "Analyze", 5: "Evaluate", 6: "Create"}
+# Larger than every other objective term of a slot, so a repeat is chosen only as a last resort.
+REPEAT_PENALTY = 100.0
 
 
 def exam_cos(exam_cfg: dict) -> list[str]:
@@ -45,6 +48,23 @@ def exam_cos(exam_cfg: dict) -> list[str]:
 def _blueprint_hash() -> str:
     payload = json.dumps([bp.__dict__ for bp in BLUEPRINTS], sort_keys=True, default=str)
     return hashlib.md5(payload.encode()).hexdigest()
+
+
+def _used_blueprints(avoid: list[str] | None) -> tuple[list[str], set[str]]:
+    """Papers whose questions should not come back, and the blueprints they used.
+
+    ``avoid=None`` means every approved paper. Passing the ids stored in a paper's
+    provenance regenerates that paper exactly, even after later approvals.
+    """
+    if avoid is None:
+        avoid = [p["paper_id"] for p in list_papers() if p["status"] == "approved"]
+    used: set[str] = set()
+    for paper_id in avoid:
+        paper = load(paper_id)
+        if paper is None:
+            raise ValueError(f"Unknown paper {paper_id}")
+        used |= {q["blueprint"] for q in paper["questions"]}
+    return sorted(avoid), used
 
 
 def score_candidates(
@@ -100,11 +120,12 @@ def assemble(
     exam_date: str | None = None,
     session: str | None = None,
     units: list[int] | None = None,
+    avoid: list[str] | None = None,
 ) -> dict:
     """Assemble a paper. For a CIE, ``units`` is whatever the course teacher assigns to this
     test (CIE portions are not fixed); the config only supplies a default."""
     if exam.startswith("SEE"):
-        return assemble_see(exam, seed, exam_date, session)
+        return assemble_see(exam, seed, exam_date, session, avoid)
     full = load_config()
     cfg = full["paper"]
     seed = full["seed"] if seed is None else int(seed)
@@ -114,6 +135,7 @@ def assemble(
         if bad:
             raise ValueError(f"Units must be between 1 and 5, got {bad}")
         exam_cfg["units"] = sorted(set(units))
+    avoided, used = _used_blueprints(avoid)
     cands, sim_intra = score_candidates(exam, exam_cfg["units"])
 
     keep = [
@@ -164,7 +186,8 @@ def assemble(
         c = cands[ci]
         novelty = 1.0 - c["novelty"]["max_similarity"]
         agree = 0.6 if (c["model_check"] and c["model_check"]["agrees"]) else 0.0
-        obj[k] = -(1.0 * novelty + agree + rng.random() * 0.9)  # milp minimises
+        repeat = REPEAT_PENALTY if c["blueprint"] in used else 0.0
+        obj[k] = repeat - (1.0 * novelty + agree + rng.random() * 0.9)  # milp minimises
 
     rows, lo, hi = [], [], []
 
@@ -197,8 +220,15 @@ def assemble(
     # At most three case-study questions keep the paper from reading like one long story.
     add({k: 1 for k, (ci, _) in enumerate(var) if cands[ci]["scenario"]}, 0, 3)
 
+    # Every CO gets close to an equal share of the marks.
+    share = cfg["max_marks"] / len(exam_cfg["units"])
+    tol = cfg["co_balance_tolerance"]
     for co in exam_cos(exam_cfg):
-        add({k: 1 for k, (ci, _) in enumerate(var) if cands[ci]["co"] == co}, 1, len(slots))
+        add(
+            {k: cands[ci]["marks"] for k, (ci, _) in enumerate(var) if cands[ci]["co"] == co},
+            share - tol,
+            share + tol,
+        )
 
     add(
         {k: cands[ci]["marks"] for k, (ci, _) in enumerate(var) if cands[ci]["bt"] >= 3},
@@ -230,7 +260,7 @@ def assemble(
     if res.x is None:
         raise RuntimeError(
             f"No paper fits units {exam_cfg['units']} with the CIE layout and rules "
-            f"(every CO covered, enough higher-order marks). Add a unit and try again."
+            f"(balanced CO marks, enough higher-order marks). Change the units and try again."
         )
     chosen = {var[k][1]: var[k][0] for k in range(n) if res.x[k] > 0.5}
 
@@ -264,6 +294,8 @@ def assemble(
         rejected_for_novelty,
         float(-res.fun),
         rejected_examples,
+        avoided=avoided,
+        used=used,
     )
     return paper
 
@@ -281,6 +313,8 @@ def _finalise(
     header: dict | None = None,
     layout: dict | None = None,
     fmt: str = "cie",
+    avoided: list[str] | None = None,
+    used: set[str] | None = None,
 ) -> dict:
     cfg = load_config()["paper"]
     marks_by_bt: dict[str, int] = {}
@@ -332,6 +366,9 @@ def _finalise(
             "candidates_considered": n_cands,
             "rejected_as_too_similar": n_rejected,
             "rejected_examples": rejected_examples,
+            "repeated_from_approved": [
+                q["no"] for q in questions if q["blueprint"] in (used or set())
+            ],
             "objective": round(objective, 3),
         },
         "provenance": {
@@ -342,6 +379,7 @@ def _finalise(
             "model": load_config()["model"]["registry_name"],
             "model_version": prod["version"] if prod else None,
             "blueprint_hash": _blueprint_hash(),
+            "avoided_papers": avoided or [],
             "past_paper_count": len(mlops_past_questions()),
             "novelty_threshold": cfg["novelty_threshold"],
             "solver": "scipy.optimize.milp (HiGHS)",
@@ -449,11 +487,13 @@ def assemble_see(
     seed: int | None = None,
     exam_date: str | None = None,
     session: str | None = None,
+    avoid: list[str] | None = None,
 ) -> dict:
     full = load_config()
     cfg, see = full["paper"], full["see"]
     fmt = see["formats"][exam]
     seed = full["seed"] if seed is None else int(seed)
+    avoided, used = _used_blueprints(avoid)
     cands, sim_intra = _score(render_see())
 
     keep = [
@@ -507,7 +547,8 @@ def assemble_see(
         agree = 0.6 if (c["model_check"] and c["model_check"]["agrees"]) else 0.0
         # Real SEE papers put the case studies in the 8-10 mark parts.
         case = 0.4 if (c["scenario"] and slots[si][4] >= 8) else 0.0
-        obj[k] = -(novelty + agree + case + rng.random() * 0.9)
+        repeat = REPEAT_PENALTY if c["blueprint"] in used else 0.0
+        obj[k] = repeat - (novelty + agree + case + rng.random() * 0.9)
 
     rows, lo, hi = [], [], []
 
@@ -666,4 +707,6 @@ def assemble_see(
         header=header,
         layout=layout,
         fmt="see",
+        avoided=avoided,
+        used=used,
     )

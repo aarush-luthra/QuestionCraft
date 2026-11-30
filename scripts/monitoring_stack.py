@@ -14,6 +14,9 @@ Services and ports:
     prometheus   http://127.0.0.1:9090   (scrapes the API every 5 s)
     grafana      http://127.0.0.1:3000   (anonymous viewer; admin / questioncraft)
 
+Set ``MLFLOW_HOST_PORT`` / ``GRAFANA_HOST_PORT`` if 5000 or 3000 is already taken (on macOS,
+AirPlay Receiver holds 5000). Set them for the API too, so the dashboard links match.
+
 Prometheus and Grafana binaries are looked up in ``QC_TOOLS_DIR`` (default: ../tools next to
 the repository), e.g. tools/prometheus/prometheus.exe and tools/grafana-<version>/bin/grafana.exe.
 Official downloads: https://prometheus.io/download/ and https://grafana.com/grafana/download
@@ -32,6 +35,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = Path(os.getenv("QC_TOOLS_DIR", ROOT.parent / "tools")).resolve()
 EXE = ".exe" if os.name == "nt" else ""
+
+
+def _port(var: str, default: int) -> str:
+    return os.getenv(var) or str(default)
 
 
 def _find(pattern: str, exe: str) -> Path | None:
@@ -59,7 +66,7 @@ def cmd_mlflow() -> tuple[list[str], dict]:
         "--host",
         "127.0.0.1",
         "--port",
-        "5000",
+        _port("MLFLOW_HOST_PORT", 5000),
     ], {}
 
 
@@ -110,7 +117,7 @@ def cmd_grafana() -> tuple[list[str], dict]:
         "GF_PATHS_DATA": str(data),
         "GF_PATHS_LOGS": str(data / "log"),
         "GF_SERVER_HTTP_ADDR": "127.0.0.1",
-        "GF_SERVER_HTTP_PORT": "3000",
+        "GF_SERVER_HTTP_PORT": _port("GRAFANA_HOST_PORT", 3000),
         "GF_SECURITY_ADMIN_USER": "admin",
         "GF_SECURITY_ADMIN_PASSWORD": "questioncraft",
         "GF_AUTH_ANONYMOUS_ENABLED": "true",  # local demo: dashboards open without a login

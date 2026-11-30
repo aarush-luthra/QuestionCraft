@@ -10,6 +10,7 @@ drift statistics and the MILP solve are CPU-bound and must not block the event l
 from __future__ import annotations
 
 import logging
+import os
 import secrets
 import socket
 import threading
@@ -211,9 +212,17 @@ def _port_open(port: int) -> bool:
 
 @router.get("/services")
 def services():
+    # Same variables docker-compose uses, for machines where the default port is taken.
+    mlflow = int(os.getenv("MLFLOW_HOST_PORT") or 5000)
+    grafana = int(os.getenv("GRAFANA_HOST_PORT") or 3000)
     return [
         {"name": "FastAPI (this service)", "port": 8000, "url": "/docs", "up": True},
-        {"name": "MLflow UI", "port": 5000, "url": "http://localhost:5000", "up": _port_open(5000)},
+        {
+            "name": "MLflow UI",
+            "port": mlflow,
+            "url": f"http://localhost:{mlflow}",
+            "up": _port_open(mlflow),
+        },
         {
             "name": "TensorBoard",
             "port": 6006,
@@ -228,9 +237,9 @@ def services():
         },
         {
             "name": "Grafana",
-            "port": 3000,
-            "url": "http://localhost:3000/d/questioncraft-mlops?refresh=10s",
-            "up": _port_open(3000),
+            "port": grafana,
+            "url": f"http://localhost:{grafana}/d/questioncraft-mlops?refresh=10s",
+            "up": _port_open(grafana),
         },
     ]
 

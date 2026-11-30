@@ -607,17 +607,19 @@ python scripts/serve.py                     # dashboard at http://127.0.0.1:8000
 python scripts/monitoring_stack.py all      # + MLflow, TensorBoard, Prometheus, Grafana (no Docker)
 python scripts/import_phase2_registry.py    # exact Phase 2 registry (difficulty, Bloom's, CT) into the same MLflow store
 python scripts/manage_users.py --seed-demo  # demo users for dashboard sign-in (passwords in configs/*.local.txt)
-pytest tests/test_phase3.py                 # 13 tests on an isolated registry
+pytest tests/test_phase3.py                 # Phase 3 tests on an isolated registry
 ```
+
+If port 5000 or 3000 is taken (macOS AirPlay Receiver holds 5000), run `export MLFLOW_HOST_PORT=5001 GRAFANA_HOST_PORT=3001` before starting the API and monitoring services, so the dashboard links match.
 
 | Requirement | Where it lives | What the demo shows |
 |---|---|---|
-| **1. Drift: induce, detect, monitor** | `src/phase3/drift.py`, dashboard §02 | Six injectable drifts (temporal 2023 papers, scenario covariate shift, other-course domain shift, OCR corruption, prior shift, live API traffic). Detection uses KS + PSI per feature, a χ² test on predicted levels, a classifier two-sample test (ROC-AUC), and accuracy on unseen questions. Each run is logged to MLflow, TensorBoard, Prometheus/Grafana and the audit trail. |
-| **2. Model versioning and why** | `src/phase3/versioning.py`, dashboard §03 | The MLflow Model Registry holds v1 baseline-2022 → v2 drift-retrain → v3 verb-features. v4 unreviewed-labels is refused by the no-regression gate. A rollback drill follows. Every version records its reason, data MD5, artifact SHA-256 (verified before loading), parent version and model card. |
-| **3. Dashboard of the whole pipeline** | `src/serving/static/`, `/dashboard` | Ten live pipeline stages, drift lab, version lineage with promote/rollback, paper generator with PDF export, and the governance view. |
+| **1. Drift: induce, detect, monitor** | `src/phase3/drift.py`, dashboard §01 | Six injectable drifts (temporal 2023 papers, scenario covariate shift, other-course domain shift, OCR corruption, prior shift, live API traffic). Detection uses KS + PSI per feature, a χ² test on predicted levels, a classifier two-sample test (ROC-AUC), and accuracy on unseen questions. Each run is logged to MLflow, TensorBoard, Prometheus/Grafana and the audit trail. |
+| **2. Model versioning and why** | `src/phase3/versioning.py`, dashboard §02 | The MLflow Model Registry holds v1 baseline-2022 → v2 drift-retrain → v3 verb-features. v4 unreviewed-labels is refused by the no-regression gate. A rollback drill follows. Every version records its reason, data MD5, artifact SHA-256 (verified before loading), parent version and model card. |
+| **3. Dashboard of the whole pipeline** | `src/serving/static/`, `/dashboard` | Drift lab, version lineage with promote/rollback, paper generator with PDF export, and the governance view. |
 | **4. Governance, justified** | `src/phase3/governance.py`, `docs/PHASE3_GOVERNANCE.md` | High-risk tier (EU AI Act Annex III, education), RACI, 8 policies, gated promotion, hash-chained audit log, paper checks, mandatory human sign-off. |
 | **Output: CIE and SEE papers** | `src/phase3/paper.py`, `reports/phase3/sample/` | CIE tests (50 marks) and SEE papers (100 marks) in the real AI254TA SEE layout: Part A, Q2 compulsory, OR pairs per unit. Questions are written from the AI254TA unit notes. |
-| **CIE paper detail** | `src/phase3/paper.py` | 132 blueprints written from the unit notes (88 long, 44 short Part A) are rendered into candidates. Candidates too close to any of the 118 past questions are dropped, the Production model checks each Bloom's level, and SciPy MILP fills the 4+6 / 4+6 / 6+4 / 5+5 / 10 layout under CO and BT constraints. |
+| **CIE paper detail** | `src/phase3/paper.py` | 132 blueprints written from the unit notes (88 long, 44 short Part A) are rendered into candidates. Candidates too close to any of the 118 past questions are dropped, the Production model checks each Bloom's level, and SciPy MILP fills the 4+6 / 4+6 / 6+4 / 5+5 / 10 layout with balanced CO marks and BT constraints. Questions from approved papers are avoided. |
 
 **MLOps tools used** (from the course's tool presentations): **MLflow** (tracking, registry, aliases), **TensorBoard** (drift scalars: `tensorboard --logdir reports/phase3/tensorboard`), plus the Phase 2 stack: DVC, FastAPI, Docker, Prometheus, Grafana and GitHub Actions. The pipeline steps are plain Python functions, so they port directly to ZenML or Kubeflow steps.
 
