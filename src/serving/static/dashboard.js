@@ -5,6 +5,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(+x) ? "–" : (+x).toFixed(d));
+  // Small ratios get three decimals so a real change never prints as 0.00 → 0.00.
+  const num = (x) => (x === null || x === undefined ? "–" : Math.abs(+x) < 1 ? (+x).toFixed(3) : (+x).toFixed(2));
   const pct = (x) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
   const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -151,11 +153,12 @@
         <div class="signal ${on ? "is-on" : ""}"><div class="signal__name">${n}${on ? " · on" : ""}</div><div class="signal__val">${v}</div><div class="signal__rule">${rule}</div></div>`).join("")}
       </div>
       <h3 class="h3">Feature by feature</h3>
-      <table class="data data--narrow">
-        <thead><tr><th>Feature</th><th class="num">Before</th><th class="num">Now</th><th>Drifted</th></tr></thead>
+      <table class="data data--clean data--narrow">
+        <colgroup><col /><col style="width:22%" /><col style="width:22%" /><col style="width:20%" /></colgroup>
+        <thead><tr><th>Feature</th><th class="num">Before</th><th class="num">Now</th><th class="ctr">Drifted</th></tr></thead>
         <tbody>${r.features.map((f) => `
-          <tr><td>${esc(f.feature.replaceAll("_", " "))}</td><td class="num">${fmt(f.ref_mean)}</td><td class="num">${fmt(f.cur_mean)}</td>
-          <td>${f.drifted ? mark("fail", "Yes") : "No"}</td></tr>`).join("")}
+          <tr class="${f.drifted ? "is-flag" : ""}"><td>${esc(f.feature.replaceAll("_", " "))}</td><td class="num">${num(f.ref_mean)}</td><td class="num">${num(f.cur_mean)}</td>
+          <td class="ctr">${f.drifted ? `<span class="flag flag--on">Yes</span>` : `<span class="flag">No</span>`}</td></tr>`).join("")}
         </tbody>
       </table>`;
 
@@ -189,11 +192,11 @@
     const rows = modeOrder.filter((m) => latest[m]).map((m) => latest[m]);
     if (!rows.length) { host.innerHTML = `<p class="empty">Run a scenario above and its result appears here.</p>`; return; }
     host.innerHTML = `
-      <table class="data">
+      <table class="data data--clean">
         <thead><tr><th>Scenario</th><th>Result</th><th class="num">Features drifted</th><th class="num">Domain score</th><th class="num">Accuracy</th><th>Action</th></tr></thead>
         <tbody>${rows.map((r) => `<tr>
           <td>${esc(modeName[r.mode] || r.mode)}</td>
-          <td>${r.status === "stable" ? "Stable" : `<strong>${RESULT[r.status] || r.status}</strong>`}</td>
+          <td><span class="flag ${r.status === "stable" ? "" : "flag--on"}">${RESULT[r.status] || r.status}</span></td>
           <td class="num">${pct(r.drift_share)}</td>
           <td class="num">${fmt(r.domain_auc)}</td>
           <td class="num">${r.window_accuracy == null ? "–" : pct(r.window_accuracy)}</td>
@@ -242,19 +245,16 @@
         <div>
           <div class="ver__head"><span class="pill pill--${v.stage}">${v.stage}</span><span class="ver__recipe">${esc(v.tags.recipe || "")}</span>${v.aliases.map((a) => `<span class="mono">@${esc(a)}</span>`).join("")}</div>
           <p class="ver__reason">${esc(v.tags.reason || "")}</p>
-          <div class="ver__meta">
+          <div class="ver__meta" title="${v.metrics.train_rows || "?"} training rows · data ${esc((v.tags.data_hash || "").slice(0, 8))} · parent ${esc(v.tags.parent_version || "none")}">
             <span>F1 ${fmt(v.metrics.golden_f1_macro, 3)}</span>
-            <span>acc ${fmt(v.metrics.golden_accuracy, 3)}</span>
-            <span>${v.metrics.train_rows || "?"} rows</span>
-            <span>data ${esc((v.tags.data_hash || "").slice(0, 8))}</span>
-            <span>parent ${esc(v.tags.parent_version || "–")}</span>
+            <span>accuracy ${fmt(v.metrics.golden_accuracy, 3)}</span>
             <span>${when(v.created)}</span>
           </div>
-        </div>
-        <div class="ver__actions">
-          <button class="btn btn--ghost btn--sm" data-gates="${v.version}">Gates</button>
-          ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}" data-perm="model.promote">Promote</button>` : ""}
-          <button class="btn btn--ghost btn--sm" data-card="${v.version}">Model card</button>
+          <div class="ver__actions">
+            <button class="linkbtn" data-gates="${v.version}">Gates</button>
+            <button class="linkbtn" data-card="${v.version}">Model card</button>
+            ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}" data-perm="model.promote">Promote</button>` : ""}
+          </div>
         </div>
       </li>`).join("");
 
