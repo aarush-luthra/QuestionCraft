@@ -137,12 +137,13 @@ Versioning is needed so that any question label can be traced to the exact model
 
 `src/serving/static/` served by FastAPI at `/dashboard`, in cream and black.
 
-The page has four chapters:
+The page has five chapters:
 
-1. The drift lab: induce a scenario, then read the drift alarm, domain score and accuracy, a feature-by-feature before/now table, and a summary of the latest run of every scenario with its recommended action.
-2. The version lineage, with train / promote / rollback controls, gate results and model cards.
-3. The paper generator: CIE 1, CIE 2, CIE 3 or SEE in the RVCE format, PDF export, approve or reject. Novelty evidence and rejected near-repeats fold away under the paper.
-4. Governance: risk tier, model and paper checks, the hash-chained audit trail (latest 8 entries), and collapsible policies and RACI.
+1. The pipeline: Phase 1 (data, features, models), Phase 2 (gates, registry, serving, observability and CI/CD) and Phase 3 (drift, versions, papers, governance), each step with its tool and a value read live where the system can report one.
+2. The drift lab: induce a scenario, then read the drift alarm, domain score and accuracy, a feature-by-feature before/now table, and a summary of the latest run of every scenario with its recommended action.
+3. The version lineage, with train / promote / rollback controls, gate results and model cards.
+4. The paper generator: CIE 1, CIE 2, CIE 3 or SEE in the RVCE format, PDF export, approve or reject. Novelty evidence and rejected near-repeats fold away under the paper.
+5. Governance: risk tier with its EU AI Act source, every policy with its official source, the fairness report, model and paper checks, the hash-chained audit trail (latest 8 entries), and collapsible document list, course governance template and RACI.
 
 UI rules applied: two colours only (cream `#F3EDE1` and ink `#141210`), Newsreader italic for accents and Satoshi for text, one motion family (blur-to-focus), status shown by shape and word rather than colour, and no gradients, glows or emoji.
 

@@ -255,6 +255,133 @@ ACTION_WORDS = {
 }
 
 
+def _dvc_raw() -> str:
+    """Files and size recorded in data/raw.dvc (the Phase 1 data snapshot)."""
+    import yaml
+
+    try:
+        out = yaml.safe_load(Path("data/raw.dvc").read_text())["outs"][0]
+        return f"{out['nfiles']} files · {out['size'] / 1e6:.0f} MB under DVC"
+    except Exception:
+        return "data/raw.dvc not found"
+
+
+def _lifecycle(p2: dict, prod, versions, latest_drift, papers, chain) -> list[dict]:
+    """Phase 1 -> 3 as one pipeline. live=True means the value was read just now."""
+    drift_word = (
+        {"stable": "Stable", "warning": "Watch", "drift": "Drift caught"}[latest_drift["status"]]
+        if latest_drift
+        else "No check yet"
+    )
+    return [
+        {
+            "phase": "Phase 1",
+            "title": "Build the data and models",
+            "steps": [
+                {
+                    "name": "Data",
+                    "tool": "DVC",
+                    "what": "ARC, RACE, SciQ, Bloom's set and RVCE papers",
+                    "metric": _dvc_raw(),
+                    "live": True,
+                },
+                {
+                    "name": "Features",
+                    "tool": "NLTK · TF-IDF",
+                    "what": "Readability, structure, Bloom's verbs, CT cues",
+                    "metric": "48 features per question",
+                    "live": False,
+                },
+                {
+                    "name": "Models",
+                    "tool": "scikit-learn · XGBoost · MLflow",
+                    "what": "Difficulty, Bloom's level, CT skills, duplicates",
+                    "metric": f"{p2['models']} classifiers in MLflow",
+                    "live": True,
+                },
+            ],
+        },
+        {
+            "phase": "Phase 2",
+            "title": "Put them into production",
+            "steps": [
+                {
+                    "name": "Quality gates",
+                    "tool": "PyTest · gate rules",
+                    "what": "Data checks and 6 promotion gates",
+                    "metric": "6 gates before Production",
+                    "live": False,
+                },
+                {
+                    "name": "Registry",
+                    "tool": "MLflow Model Registry",
+                    "what": "Staging, Production, Archived",
+                    "metric": f"{p2['production']} of {p2['models']} in Production",
+                    "live": True,
+                },
+                {
+                    "name": "Serving",
+                    "tool": "FastAPI · Docker",
+                    "what": "Blue-green and canary releases",
+                    "metric": "API answering now",
+                    "live": True,
+                },
+                {
+                    "name": "Observability and CI/CD",
+                    "tool": "Prometheus · Grafana · GitHub Actions",
+                    "what": "Metrics, dashboards, tested image builds",
+                    "metric": "Scraped every 10 s · image to GHCR",
+                    "live": False,
+                },
+            ],
+        },
+        {
+            "phase": "Phase 3",
+            "title": "Operate and govern",
+            "steps": [
+                {
+                    "name": "Drift",
+                    "tool": "KS · PSI · domain classifier",
+                    "what": "Induce drift, detect it, choose an action",
+                    "metric": drift_word,
+                    "live": True,
+                    "href": "#drift",
+                },
+                {
+                    "name": "Versions",
+                    "tool": "MLflow registry · gates",
+                    "what": "Every retrain has a reason and a model card",
+                    "metric": (
+                        f"{len(versions)} versions · v{prod['version']} live" if prod else "–"
+                    ),
+                    "live": True,
+                    "href": "#versions",
+                },
+                {
+                    "name": "Papers",
+                    "tool": "SciPy MILP",
+                    "what": "CIE 1–3 and SEE from the unit notes",
+                    "metric": f"{len(papers)} generated",
+                    "live": True,
+                    "href": "#paper",
+                },
+                {
+                    "name": "Governance",
+                    "tool": "Audit chain · MLflow anchor",
+                    "what": "Sign-off, fairness, official sources",
+                    "metric": (
+                        f"{chain['entries']} audited events"
+                        if chain["valid"]
+                        else f"Chain broken at #{chain['broken_at']}"
+                    ),
+                    "live": True,
+                    "href": "#governance",
+                },
+            ],
+        },
+    ]
+
+
 def _retrain_stage(last: dict | None, versions: list[dict], prod: dict | None) -> dict:
     """Say what happened to the latest retrain: promoted, waiting, or refused by the gates."""
     stage = {"key": "retrain", "name": "Retraining", "tool": "Recipe-driven retrain"}
@@ -438,6 +565,7 @@ def overview():
     return {
         "bootstrap": _BOOT,
         "stages": stages,
+        "phases": _lifecycle(p2, prod, versions, latest_drift, papers, chain),
         "production": prod,
         "staging": staging,
         "latest_drift": latest_drift,

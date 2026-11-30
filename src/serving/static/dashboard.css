@@ -393,3 +393,40 @@ table.data tbody tr:hover td { background: var(--paper-light); }
 .linkbtn { background: none; border: 0; padding: 0; font: 500 0.85rem var(--sans); color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule-soft); text-underline-offset: 4px; transition: text-decoration-color .2s; }
 .linkbtn:hover { text-decoration-color: var(--ink); }
 html { scroll-behavior: smooth; }
+
+/* ── Phase 1 -> 3 pipeline ── */
+.phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.phase { padding: var(--s5) var(--s5) var(--s4) 0; position: relative; }
+.phase + .phase { padding-left: var(--s5); border-left: 1px solid var(--rule-soft); }
+.phase + .phase::before { content: "→"; position: absolute; left: -9px; top: 44px; background: var(--paper); font: 400 1rem var(--mono); line-height: 1; padding: 2px 0; }
+.phase__head { margin-bottom: var(--s4); }
+.phase__tag { font: 500 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-mute); }
+.phase__head h3 { font: 400 italic 1.55rem/1.15 var(--serif); margin: 4px 0 0; letter-spacing: -0.01em; }
+.phase__steps { list-style: none; margin: 0; padding: 0; }
+.step > a, .step > div { display: grid; grid-template-columns: 30px 1fr; gap: var(--s2); padding: 12px 0; border-top: 1px solid var(--rule-soft); color: inherit; text-decoration: none; transition: background .2s var(--ease); }
+.step > a:hover { background: var(--paper-light); }
+.step__no { font: 400 0.72rem var(--mono); color: var(--ink-mute); padding-top: 3px; }
+.step__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.step__name { font-weight: 600; }
+.step > a .step__name::after { content: " ↓"; font-weight: 400; color: var(--ink-mute); }
+.step__tool { font: 400 0.72rem var(--mono); color: var(--ink-soft); }
+.step__what { font-size: 0.86rem; color: var(--ink-soft); }
+.step__metric { margin-top: 6px; }
+.phases__key { display: flex; gap: var(--s5); margin: var(--s4) 0 0; }
+@media (max-width: 900px) {
+  .phases { grid-template-columns: 1fr; }
+  .phase, .phase + .phase { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .phase + .phase::before { content: none; }
+}
+
+/* ── Governance: sources and fairness ── */
+.risk__src { margin-top: var(--s3) !important; font: 400 0.8rem var(--mono); color: rgba(243, 237, 225, 0.7) !important; }
+.risk__src a { color: var(--paper); }
+.cell-sub { display: block; color: var(--ink-soft); font-size: 0.84rem; margin-top: 3px; }
+.cite { display: block; font-size: 0.84rem; padding: 2px 0; }
+.cite a { font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
+.cite > span { color: var(--ink-soft); }
+.policy-table td { vertical-align: top; }
+.grp { display: inline-block; margin-right: var(--s5); white-space: nowrap; }
+.grp b { font-family: var(--mono); font-weight: 500; }
+.grp small { color: var(--ink-mute); font-family: var(--mono); }

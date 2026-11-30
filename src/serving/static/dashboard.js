@@ -58,6 +58,27 @@
   });
 
   /* ── Overview / pipeline ──────────────────────────── */
+  function renderPhases(phases) {
+    if (!phases.length) return;
+    let n = 0;
+    $("#phases").innerHTML = phases.map((ph) => `
+      <section class="phase">
+        <header class="phase__head"><span class="phase__tag">${esc(ph.phase)}</span><h3>${esc(ph.title)}</h3></header>
+        <ol class="phase__steps">${ph.steps.map((s) => {
+          n += 1;
+          const inner = `
+            <span class="step__no">${String(n).padStart(2, "0")}</span>
+            <span class="step__body">
+              <span class="step__name">${esc(s.name)}</span>
+              <span class="step__tool">${esc(s.tool)}</span>
+              <span class="step__what">${esc(s.what)}</span>
+              <span class="flag ${s.live ? "flag--on" : ""} step__metric">${esc(s.metric)}</span>
+            </span>`;
+          return `<li class="step">${s.href ? `<a href="${s.href}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
+        }).join("")}</ol>
+      </section>`).join("");
+  }
+
   async function loadOverview() {
     const o = await api("/phase3/overview");
     const p = o.production;
@@ -65,6 +86,7 @@
     $("#led-drift").textContent = o.latest_drift ? `${o.latest_drift.status} · ${o.latest_drift.mode}` : "Not run";
     $("#led-paper").textContent = o.latest_paper ? `${o.latest_paper.exam} · ${o.latest_paper.status}` : "None yet";
     $("#led-audit").textContent = o.audit.valid ? `Intact · ${o.audit.entries}` : `Broken at #${o.audit.broken_at}`;
+    renderPhases(o.phases || []);
 
     const boot = $("#boot");
     if (o.bootstrap.state === "running" || (!p && o.bootstrap.state !== "error")) {
@@ -514,10 +536,41 @@
     const g = await api("/phase3/governance");
     const paperChecks = lastPaper ? (await api(`/phase3/papers/${encodeURIComponent(lastPaper.paper_id)}`)).checks : null;
     const v = g.audit.verify;
+    const srcLink = (s) => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.doc)}</a>` : esc(s.doc);
+    const fair = g.fairness || { groups: [] };
     $("#gov-out").innerHTML = `
       <div class="risk">
         <div><div class="risk__label">Risk tier</div><div class="risk__level">${esc(g.risk_tier.level)}</div></div>
-        <p>${esc(g.risk_tier.reason)}</p>
+        <div>
+          <p>${esc(g.risk_tier.reason)}</p>
+          ${g.risk_tier.source ? `<p class="risk__src">Source: ${srcLink(g.risk_tier.source)}, ${esc(g.risk_tier.source.clause)}</p>` : ""}
+        </div>
+      </div>
+
+      <h3 class="h3">Policies and where each comes from</h3>
+      <table class="data data--clean policy-table">
+        <colgroup><col style="width:72px" /><col /><col style="width:42%" /></colgroup>
+        <thead><tr><th>ID</th><th>Policy</th><th>Official source</th></tr></thead>
+        <tbody>${g.policies.map((p) => `<tr>
+          <td class="mono">${p.id}</td>
+          <td><strong>${esc(p.name)}</strong><span class="cell-sub">${esc(p.why)}</span></td>
+          <td>${(p.sources || []).map((s) => `<span class="cite">${srcLink(s)} <span>${esc(s.clause)}</span></span>`).join("")}</td></tr>`).join("")}
+        </tbody>
+      </table>
+
+      <div class="gov-block">
+        <h3 class="h3">Fairness · GOV-09</h3>
+        <p class="note">No student data is used, so fairness here means two things: every OR choice in an SEE is equally demanding (built into the paper solver and checked on every paper), and the Production model is about as accurate on every kind of question. Gaps above ${pct(fair.max_gap || 0.1)} are marked for review.</p>
+        ${fair.groups.length ? `<table class="data data--clean">
+          <colgroup><col style="width:22%" /><col /><col style="width:14%" /><col style="width:16%" /></colgroup>
+          <thead><tr><th>Grouping</th><th>Accuracy by group (golden set, v${fair.version})</th><th class="num">Gap</th><th class="ctr">Result</th></tr></thead>
+          <tbody>${fair.groups.map((x) => `<tr>
+            <td>${esc(x.grouping)}</td>
+            <td>${x.groups.map((gr) => `<span class="grp">${esc(gr.group)} <b>${pct(gr.accuracy)}</b> <small>n ${gr.n}</small></span>`).join("")}</td>
+            <td class="num">${pct(x.gap)}</td>
+            <td class="ctr"><span class="flag ${x.passed ? "" : "flag--on"}">${x.passed ? "Pass" : "Review"}</span></td></tr>`).join("")}
+          </tbody>
+        </table>` : `<p class="empty">No Production model yet.</p>`}
       </div>
 
       <div class="gov-block grid-2">
@@ -531,8 +584,19 @@
         </div>
       </div>
 
-      <details class="more"><summary>Policies and why each one exists (${g.policies.length})</summary>
-        <ol class="policies">${g.policies.map((p) => `<li><b>${p.id}</b>${esc(p.name)}<span>${esc(p.why)}</span></li>`).join("")}</ol>
+      <details class="more"><summary>Official documents used (${(g.frameworks || []).length})</summary>
+        <table class="data data--clean">
+          <colgroup><col style="width:22%" /><col /><col style="width:36%" /></colgroup>
+          <thead><tr><th>Source</th><th>Document</th><th>Used for</th></tr></thead>
+          <tbody>${(g.frameworks || []).map((f) => `<tr><td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</td><td>${esc(f.full)}</td><td>${esc(f.used_for)}</td></tr>`).join("")}</tbody>
+        </table>
+      </details>
+      <details class="more"><summary>Course governance template · Introducing MLOps ch. 8 (${(g.template || []).length} steps)</summary>
+        <table class="data data--clean">
+          <colgroup><col style="width:44px" /><col style="width:38%" /><col /></colgroup>
+          <thead><tr><th>#</th><th>Step</th><th>What QuestionCraft does</th></tr></thead>
+          <tbody>${(g.template || []).map((t, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(t.step)}</td><td>${esc(t.here)}</td></tr>`).join("")}</tbody>
+        </table>
       </details>
       <details class="more"><summary>Who decides · RACI (${g.raci.length} activities)</summary>
         <table class="data">
@@ -542,6 +606,7 @@
       </details>
 
       <div class="gov-block">
+        <h3 class="h3">Audit trail</h3>
         <div class="chain"><span class="chain__state">${v.valid ? "Audit chain intact." : `Chain broken at entry ${v.broken_at}.`}</span><span class="hash">${v.entries} entries · head ${esc(v.head || "–")} · ${v.anchor && v.anchor.seq ? `anchored in MLflow at #${v.anchor.seq} (${esc(v.anchor.head)})` : "not anchored yet"}</span></div>
         ${v.reason ? `<p class="p2-note">${esc(v.reason)}</p>` : ""}
         <table class="data">
