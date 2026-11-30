@@ -80,6 +80,7 @@ paper:
   duration: "1½ Hrs"
   novelty_threshold: 0.45             # max TF-IDF cosine to any past RVCE question
   intra_paper_threshold: 0.35         # max cosine between two questions in one paper
+  co_balance_tolerance: 4             # each CO's marks stay this close to an equal share
   min_higher_order_marks: 25          # marks at BT >= 3
   max_recall_marks: 20                # marks at BT <= 2
   # Course outcomes assessed = CO<n> for each unit in the test (unit n maps to CO n).

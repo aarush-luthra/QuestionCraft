@@ -23,6 +23,9 @@ services:
       # (Host CLI while the stack runs: MLFLOW_TRACKING_URI=http://localhost:5001)
       - MLFLOW_TRACKING_URI=http://mlflow-server:5000
       - PYTHONPATH=/app
+      # Dashboard links to MLflow and Grafana follow the published host ports.
+      - MLFLOW_HOST_PORT=${MLFLOW_HOST_PORT:-5000}
+      - GRAFANA_HOST_PORT=${GRAFANA_HOST_PORT:-3000}
       - LOG_LEVEL=INFO
     volumes:
       - ./models:/app/models:ro

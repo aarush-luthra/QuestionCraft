@@ -89,12 +89,12 @@ POLICIES = [
     {
         "id": "GOV-04",
         "name": "Outcome coverage",
-        "why": "Every course outcome assigned to the test must be assessed, with at least half the marks at Apply level or above.",
+        "why": "Course outcomes assigned to a CIE test share its marks about equally, with at least half the marks at Apply level or above.",
     },
     {
         "id": "GOV-05",
         "name": "Traceability",
-        "why": "Every paper records its seed, model version and blueprint hash, so it can be regenerated exactly.",
+        "why": "Every paper records its seed, model version, blueprint hash and avoided papers, so it can be regenerated exactly.",
     },
     {
         "id": "GOV-06",
@@ -173,6 +173,16 @@ def paper_checks(paper: dict[str, Any], ignore_approval: bool = False) -> list[d
             float(sims.max()) < cfg["intra_paper_threshold"],
             True,
             f"Highest pairwise similarity {float(sims.max()):.2f}",
+        ),
+        (
+            "Repeats from approved papers",
+            not a.get("repeated_from_approved"),
+            False,
+            (
+                "No question reused from an approved paper"
+                if not a.get("repeated_from_approved")
+                else "Reused in " + ", ".join(a["repeated_from_approved"])
+            ),
         ),
         (
             "Bloom's level verified by model",

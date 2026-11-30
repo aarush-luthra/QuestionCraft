@@ -9,6 +9,7 @@ so the repository's registry and reports are never touched.
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 
@@ -465,3 +466,129 @@ def test_paper_novelty_flags_exact_past_question_and_model_card(phase3_env):
         "owners",
     ):
         assert key in card
+
+
+# ── Service links ─────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "env, mlflow_port, grafana_port",
+    [({}, 5000, 3000), ({"MLFLOW_HOST_PORT": "5001", "GRAFANA_HOST_PORT": "3001"}, 5001, 3001)],
+)
+def test_service_links_follow_configured_ports(
+    monkeypatch, tmp_path, env, mlflow_port, grafana_port
+):
+    import sys
+
+    from src.serving import phase3_routes
+
+    for key in ("MLFLOW_HOST_PORT", "GRAFANA_HOST_PORT"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    probed = []
+    monkeypatch.setattr(phase3_routes, "_port_open", lambda p: probed.append(p) or False)
+    links = {s["name"]: s for s in phase3_routes.services()}
+    assert links["MLflow UI"]["url"] == f"http://localhost:{mlflow_port}"
+    assert links["Grafana"]["url"].startswith(f"http://localhost:{grafana_port}/d/")
+    assert {mlflow_port, grafana_port} <= set(probed)
+
+    # The local launcher must start the services on the same ports the dashboard links to.
+    monkeypatch.syspath_prepend("scripts")
+    sys.modules.pop("monitoring_stack", None)
+    import monitoring_stack
+
+    assert monitoring_stack.cmd_mlflow()[0][-1] == str(mlflow_port)
+    monkeypatch.setattr(monitoring_stack, "_find", lambda *_: monitoring_stack.ROOT / "grafana")
+    monkeypatch.setattr(monitoring_stack, "TOOLS", tmp_path)
+    assert monitoring_stack.cmd_grafana()[1]["GF_SERVER_HTTP_PORT"] == str(grafana_port)
+
+
+# ── No repeats across approved papers · course-outcome balance ────────────────
+
+
+@pytest.fixture
+def empty_paper_store(phase3_env, tmp_path, monkeypatch):
+    """Papers saved by a test are invisible to every other test."""
+    from src.phase3 import paper
+
+    monkeypatch.setattr(paper, "_dir", lambda: tmp_path)
+    return paper
+
+
+def _blueprints(p):
+    return {q["blueprint"] for q in p["questions"]}
+
+
+def _approve(paper, p):
+    assert paper.approve(p["paper_id"], "course-coordinator", "approve")["approved"]
+
+
+@pytest.mark.parametrize("exam", ["CIE-2", "SEE-2023"])
+def test_new_paper_avoids_questions_from_approved_papers(empty_paper_store, exam):
+    paper = empty_paper_store
+    first = paper.assemble(exam, seed=7)
+    _approve(paper, first)
+
+    second = paper.assemble(exam, seed=7)
+
+    assert not _blueprints(first) & _blueprints(second)
+    assert second["provenance"]["avoided_papers"] == [first["paper_id"]]
+    assert second["analytics"]["repeated_from_approved"] == []
+
+
+def test_drafts_and_rejected_papers_do_not_block_questions(empty_paper_store):
+    paper = empty_paper_store
+    draft = paper.assemble("CIE-2", seed=7)
+    rejected = paper.assemble("CIE-2", seed=7)
+    paper.approve(rejected["paper_id"], "course-coordinator", "reject")
+
+    again = paper.assemble("CIE-2", seed=7)
+
+    assert _blueprints(again) == _blueprints(draft)
+    assert again["provenance"]["avoided_papers"] == []
+
+
+def test_paper_regenerates_exactly_after_later_approvals(empty_paper_store):
+    paper = empty_paper_store
+    original = paper.assemble("CIE-2", seed=11)
+    _approve(paper, original)
+
+    redo = paper.assemble("CIE-2", seed=11, avoid=original["provenance"]["avoided_papers"])
+
+    assert [q["question"] for q in redo["questions"]] == [
+        q["question"] for q in original["questions"]
+    ]
+
+
+def test_repeats_are_allowed_but_reported_when_supply_runs_out(empty_paper_store):
+    from src.phase3 import governance
+    from src.phase3.blueprints import render_all
+
+    paper = empty_paper_store
+    used = paper.assemble("CIE-2", seed=7)
+    # Pretend an approved paper has already used every blueprint.
+    every = sorted({c["blueprint"] for c in render_all()})
+    used["questions"] = [{**used["questions"][0], "blueprint": b} for b in every]
+    used["status"] = "approved"
+    paper.save(used)
+
+    p = paper.assemble("CIE-2", seed=8)
+
+    assert p["analytics"]["repeated_from_approved"] == [q["no"] for q in p["questions"]]
+    check = {c["check"]: c for c in governance.paper_checks(p)}["Repeats from approved papers"]
+    assert not check["passed"] and not check["blocking"]
+
+
+UNIT_CHOICES = [list(c) for n in range(1, 6) for c in itertools.combinations([1, 2, 3, 4, 5], n)]
+
+
+@pytest.mark.parametrize("units", UNIT_CHOICES, ids=lambda u: "units" + "".join(map(str, u)))
+def test_cie_marks_are_balanced_across_course_outcomes(empty_paper_store, units):
+    share = 50 / len(units)
+    for seed in (1, 93053):
+        marks = empty_paper_store.assemble("CIE-2", seed=seed, units=units)["analytics"][
+            "marks_by_co"
+        ]
+        assert set(marks) == {f"CO{u}" for u in units}
+        assert all(abs(m - share) <= 4 for m in marks.values()), marks
