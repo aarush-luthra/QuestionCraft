@@ -304,12 +304,6 @@ table.data tr[data-feature]:hover td { background: var(--paper-light); }
 .see-q td:first-child { width: 64px; }
 .see-q tr.end td { border-bottom: 2px solid #000; }
 .see-q tr.or td { padding: 3px 8px; }
-.see-2022 .see-q td { border-top: 0; border-bottom: 0; }
-.see-2022 .see-q td:nth-child(-n+3) { border-left: 0; border-right: 0; }
-.see-2022 .see-q td:first-child { border-left: 1px solid #000; width: 28px; }
-.see-2022 .see-q td:nth-child(2) { width: 34px; }
-.see-2022 .see-q td:nth-child(3) { border-right: 1px solid #000; text-align: justify; width: auto; }
-.see-2022 .see-q td:nth-child(n+4) { width: 36px; text-align: center; }
 @media (max-width: 760px) {
   .sheet--see { overflow-x: auto; }
   .see-top { flex-direction: column; }
@@ -317,9 +311,6 @@ table.data tr[data-feature]:hover td { background: var(--paper-light); }
   .see-row { flex-wrap: wrap; }
   .usn i { width: 14px; }
 }
-.see-2022 .see-q td:nth-child(n+4) { vertical-align: bottom; }
-.see-2022 .see-q tr.end td { border-bottom: 1px solid #000; }
-.see-2022 .see-q tr:first-child td { border-top: 1px solid #000; }
 
 /* ── Governance ───────────────────────────────────────── */
 .risk { display: grid; grid-template-columns: 220px 1fr; gap: var(--s6); padding: var(--s5); background: var(--ink); color: var(--paper); margin-bottom: var(--s7); }
@@ -368,3 +359,15 @@ table.data tr[data-feature]:hover td { background: var(--paper-light); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ── Calmer page: long evidence folds away, the paper scrolls in place ── */
+.paper-wrap .sheet { max-height: 960px; overflow-y: auto; }
+details.more { border-top: 1px solid var(--rule); margin-top: var(--s5); }
+details.more:last-of-type { border-bottom: 1px solid var(--rule); }
+details.more > summary { cursor: pointer; list-style: none; padding: 14px 0; font: 500 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-mute); display: flex; justify-content: space-between; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "+"; font-size: 1rem; line-height: 1; }
+details.more[open] > summary::after { content: "−"; }
+details.more[open] > summary { color: var(--ink); }
+#gov-out details.more { margin-top: 0; }
+#gov-out details.more + .gov-block { margin-top: var(--s7); }

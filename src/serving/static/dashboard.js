@@ -74,7 +74,7 @@
       boot.textContent = `Bootstrap failed: ${o.bootstrap.error}`;
     } else boot.hidden = true;
 
-    $("#stages").innerHTML = o.stages.map((s, i) => `
+    if ($("#stages")) $("#stages").innerHTML = o.stages.map((s, i) => `
       <li class="stage is-${s.status}">
         <div class="stage__top"><span class="stage__idx">${String(i + 1).padStart(2, "0")}</span>${mark(s.status)}</div>
         <div class="stage__name">${esc(s.name)}</div>
@@ -474,18 +474,19 @@
           </dl>
           <h3 class="h3" style="margin-top:28px">Marks by Bloom's level</h3>
           <div class="chart" id="bt-chart"></div>
-          <h3 class="h3" style="margin-top:28px">Each question vs its closest past question</h3>
+          <details class="more"><summary>Evidence: closest past question for each item${(a.rejected_examples || []).length ? ` · ${a.rejected_examples.length} rejected drafts` : ""}</summary>
           <ul class="qlist">${p.questions.map((q) => `
             <li><details><summary><span class="mono">${q.no}</span><span>${esc(q.topic)}</span><span class="mono">${fmt(q.novelty.max_similarity)}</span></summary>
               <div class="past">Closest: <q>${esc(q.novelty.closest_past_question.slice(0, 180))}</q> (${esc(q.novelty.closest_past_exam)})<br/>
               Model BT ${q.model_check ? `${q.model_check.predicted_bt} (conf. ${fmt(q.model_check.confidence)})` : "–"} against blueprint BT ${q.bt}${q.model_check && !q.model_check.agrees ? " · <strong>reviewer to confirm</strong>" : ""}</div>
             </details></li>`).join("")}
           </ul>
-          ${(a.rejected_examples || []).length ? `<h3 class="h3" style="margin-top:28px">Rejected as too close to a past paper</h3>
+          ${(a.rejected_examples || []).length ? `<h3 class="h3" style="margin-top:20px">Rejected as too close to a past paper</h3>
           <ul class="qlist">${a.rejected_examples.map((r) => `
             <li><details><summary><span class="mono">✕</span><span>${esc(r.question.slice(0, 70))}…</span><span class="mono">${fmt(r.similarity)}</span></summary>
               <div class="past">${esc(r.question)}<br/>Past: <q>${esc(r.closest_past_question.slice(0, 180))}</q> (${esc(r.closest_past_exam)})</div></details></li>`).join("")}
           </ul>` : ""}
+          </details>
           <div class="btn-row">
             <a class="btn" href="/phase3/papers/${encodeURIComponent(p.paper_id)}/pdf" target="_blank" rel="noopener">Open PDF</a>
             ${p.status === "draft" ? `<button class="btn btn--ghost" id="approve" data-perm="paper.review" ${blocking.length ? "disabled data-locked='1' title='Blocking checks failed'" : ""}>Approve</button>
@@ -522,42 +523,26 @@
     const orAfter = new Set(L.or_pairs.map((x) => x[0]));
     const flag = (q) => (q.model_check && !q.model_check.agrees ? "has-flag" : "");
     const instr = h.instructions.map((t, i) => `<li>${esc(t)}</li>`).join("");
-    if (h.style === "2023") {
-      return `<article class="sheet sheet--see" aria-label="Generated SEE paper">
-        <div class="see-top">
-          <div class="sheet__letterhead"><img src="/static/rvce_emblem.png" alt="RVCE emblem" width="54" height="53" />
-            <div><p class="sheet__inst" style="font-size:.95rem">${esc(h.institution)}<sup>®</sup></p><p class="sheet__addr">Mysore Road, RV Vidyaniketan Post,<br/>Bengaluru - 560059, Karnataka, India</p></div></div>
-          <div class="see-ids"><b>Question Paper ID: ${esc(h.paper_ref)}</b><b>Course Code: ${esc(h.course_code)}</b>
-            <div class="usn">USN ${"<i></i>".repeat(10)}</div></div>
-        </div>
-        <p class="c"><b>RV College of Engineering</b></p>
-        <p class="c"><b>(An Autonomous Institution Affiliated to VTU)</b><br/>R V Vidyanikethan Post<br/>Mysuru Road Bengaluru - 560 059</p>
-        <p class="c"><b>${esc(h.exam_line)}</b></p>
-        <p class="c see-dept">${esc(h.department.toUpperCase())}</p>
-        <div class="see-row"><b>Time : ${esc(h.time)}</b><b class="see-course">${esc(h.course_title)}</b><b>Maximum Marks : ${h.max_marks}</b></div>
-        <p><b><i>Instructions to the students</i></b></p><ol class="see-ins">${instr}</ol>
-        <p class="c"><b>Part A</b></p>
-        <table class="sheet__q see-q"><thead><tr><th>Question No</th><th class="c">Question</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
-          <tbody>${partA.map((q) => `<tr class="${flag(q)}"><td class="c">${q.no}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-        <p class="c" style="margin-top:18px"><b>Part B</b></p>
-        <table class="sheet__q see-q"><thead><tr><th>Question No</th><th class="c">Question</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
-          <tbody>${L.part_b.map((m) => (byMain[m.no] || []).map((q, j, arr) => `<tr class="${flag(q)} ${j === arr.length - 1 ? "end" : ""}"><td class="c">${q.no}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("") + (orAfter.has(m.no) ? `<tr class="or end"><td></td><td class="c"><b>OR</b></td>${cols.map(() => "<td></td>").join("")}</tr>` : "")).join("")}</tbody></table>
-        <p class="sheet__foot">Draft generated by QuestionCraft (reference ${esc(h.paper_ref)}). Not for release until approved by the course coordinator.</p>
-      </article>`;
-    }
-    return `<article class="sheet sheet--see see-2022" aria-label="Generated SEE paper">
-      <div class="see-top"><img src="/static/rvce_emblem.png" alt="RVCE emblem" width="60" height="59" />
-        <div class="see-ids"><b>${esc(h.course_code)}</b><div class="usn">USN ${"<i></i>".repeat(10)}</div></div></div>
-      <p class="c" style="font-size:1.15rem"><b>RV COLLEGE OF ENGINEERING<sup>®</sup></b></p>
-      <p class="c"><b>(An Autonomous Institution affiliated to VTU)<br/>${esc(h.exam_line)}<br/>${esc(h.department)}</b></p>
-      <p class="c" style="font-size:1.05rem"><b>${esc(h.course_title.toUpperCase())}</b></p>
-      <div class="see-row"><b><i>Time: ${esc(h.time)}</i></b><span></span><b><i>Maximum Marks: ${h.max_marks}</i></b></div>
-      <p><b><i>Instructions to candidates:</i></b></p><ol class="see-ins">${instr}</ol>
-      <div class="see-row"><span></span><b>PART-A</b><span class="mono">${cols.join("&nbsp;&nbsp;")}</span></div>
-      <table class="sheet__q see-q see-boxed"><tbody>${partA.map((q, i) => `<tr class="${flag(q)}"><td>${i === 0 ? "1" : ""}</td><td>${q.no}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-      <p class="c" style="margin-top:18px"><b>PART-B</b></p>
-      <table class="sheet__q see-q see-boxed"><tbody>${L.part_b.map((m) => (byMain[m.no] || []).map((q, j, arr) => `<tr class="${flag(q)} ${j === arr.length - 1 && !orAfter.has(m.no) ? "end" : ""}"><td>${j === 0 ? m.no : ""}</td><td>${q.no.slice(-1)}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("") + (orAfter.has(m.no) ? `<tr class="or end"><td></td><td></td><td class="c"><b>OR</b></td>${cols.map(() => "<td></td>").join("")}</tr>` : "")).join("")}</tbody></table>
-      <p class="sheet__foot">Draft generated by QuestionCraft. Not for release until approved by the course coordinator.</p>
+    return `<article class="sheet sheet--see" aria-label="Generated SEE paper">
+      <div class="see-top">
+        <div class="sheet__letterhead"><img src="/static/rvce_emblem.png" alt="RVCE emblem" width="54" height="53" />
+          <div><p class="sheet__inst" style="font-size:.95rem">${esc(h.institution)}<sup>®</sup></p><p class="sheet__addr">Mysore Road, RV Vidyaniketan Post,<br/>Bengaluru - 560059, Karnataka, India</p></div></div>
+        <div class="see-ids"><b>Question Paper ID: ${esc(h.paper_ref)}</b><b>Course Code: ${esc(h.course_code)}</b>
+          <div class="usn">USN ${"<i></i>".repeat(10)}</div></div>
+      </div>
+      <p class="c"><b>RV College of Engineering</b></p>
+      <p class="c"><b>(An Autonomous Institution Affiliated to VTU)</b><br/>R V Vidyanikethan Post<br/>Mysuru Road Bengaluru - 560 059</p>
+      <p class="c"><b>${esc(h.exam_line)}</b></p>
+      <p class="c see-dept">${esc(h.department.toUpperCase())}</p>
+      <div class="see-row"><b>Time : ${esc(h.time)}</b><b class="see-course">${esc(h.course_title)}</b><b>Maximum Marks : ${h.max_marks}</b></div>
+      <p><b><i>Instructions to the students</i></b></p><ol class="see-ins">${instr}</ol>
+      <p class="c"><b>Part A</b></p>
+      <table class="sheet__q see-q"><thead><tr><th>Question No</th><th class="c">Question</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+        <tbody>${partA.map((q) => `<tr class="${flag(q)}"><td class="c">${q.no}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p class="c" style="margin-top:18px"><b>Part B</b></p>
+      <table class="sheet__q see-q"><thead><tr><th>Question No</th><th class="c">Question</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+        <tbody>${L.part_b.map((m) => (byMain[m.no] || []).map((q, j, arr) => `<tr class="${flag(q)} ${j === arr.length - 1 ? "end" : ""}"><td class="c">${q.no}</td><td>${esc(q.question)}</td>${cols.map((c) => `<td>${val(q, c)}</td>`).join("")}</tr>`).join("") + (orAfter.has(m.no) ? `<tr class="or end"><td></td><td class="c"><b>OR</b></td>${cols.map(() => "<td></td>").join("")}</tr>` : "")).join("")}</tbody></table>
+      <p class="sheet__foot">Draft generated by QuestionCraft (reference ${esc(h.paper_ref)}). Not for release until approved by the course coordinator.</p>
     </article>`;
   }
 
@@ -592,45 +577,41 @@
         <p>${esc(g.risk_tier.reason)}</p>
       </div>
 
-      <h3 class="h3">Policies and why each one exists</h3>
-      <ol class="policies">${g.policies.map((p) => `<li><b>${p.id}</b>${esc(p.name)}<span>${esc(p.why)}</span></li>`).join("")}</ol>
-
       <div class="gov-block grid-2">
         <div>
-          <h3 class="h3">Who decides · RACI</h3>
-          <table class="data">
-            <thead><tr><th>Activity</th><th>Responsible</th><th>Accountable</th><th>Consulted</th></tr></thead>
-            <tbody>${g.raci.map((r) => `<tr><td>${esc(r.activity)}</td><td>${esc(r.R)}</td><td><strong>${esc(r.A)}</strong></td><td>${esc(r.C)}</td></tr>`).join("")}</tbody>
-          </table>
+          <h3 class="h3">Production model · v${g.model.production ?? "–"}</h3>
+          ${g.model.checks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : "fail", c.passed ? "Pass" : "Fail")}<div>${esc(c.check)}<small>${esc(c.evidence)}</small></div></div>`).join("")}
         </div>
         <div>
-          <h3 class="h3">Phase 3 production model · v${g.model.production ?? "–"}</h3>
-          ${g.model.checks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : "fail", c.passed ? "Pass" : "Fail")}<div>${esc(c.check)}<small>${esc(c.evidence)}</small></div></div>`).join("")}
-          ${paperChecks ? `<h3 class="h3" style="margin-top:32px">Latest paper · ${esc(lastPaper.paper_id)}</h3>
-          ${paperChecks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : c.blocking ? "fail" : "warn", c.passed ? "Pass" : c.blocking ? "Fail" : "Review")}<div>${esc(c.check)}<small>${esc(c.evidence)}</small></div></div>`).join("")}` : ""}
+          ${paperChecks ? `<h3 class="h3">Latest paper · ${esc(lastPaper.paper_id)}</h3>
+          ${paperChecks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : c.blocking ? "fail" : "warn", c.passed ? "Pass" : c.blocking ? "Fail" : "Review")}<div>${esc(c.check)}<small>${esc(c.evidence)}</small></div></div>`).join("")}` : `<p class="note">No paper generated yet.</p>`}
         </div>
       </div>
 
-      ${(g.phase2_models || []).length ? `<div class="gov-block">
-        <h3 class="h3">Phase 2 models in the same registry</h3>
-        <div class="grid-2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${g.phase2_models.map((m) => `<div>
-          <p class="mono" style="margin:0 0 8px">${esc(m.model)}</p>
-          ${m.checks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : "fail", c.passed ? "Pass" : "Fail")}<div>${esc(c.check)}<small>${esc(c.evidence)}</small></div></div>`).join("")}
-        </div>`).join("")}</div>
-      </div>` : ""}
+      <details class="more"><summary>Policies and why each one exists (${g.policies.length})</summary>
+        <ol class="policies">${g.policies.map((p) => `<li><b>${p.id}</b>${esc(p.name)}<span>${esc(p.why)}</span></li>`).join("")}</ol>
+      </details>
+      <details class="more"><summary>Who decides · RACI (${g.raci.length} activities)</summary>
+        <table class="data">
+          <thead><tr><th>Activity</th><th>Responsible</th><th>Accountable</th><th>Consulted</th></tr></thead>
+          <tbody>${g.raci.map((r) => `<tr><td>${esc(r.activity)}</td><td>${esc(r.R)}</td><td><strong>${esc(r.A)}</strong></td><td>${esc(r.C)}</td></tr>`).join("")}</tbody>
+        </table>
+      </details>
 
       <div class="gov-block">
         <div class="chain"><span class="chain__state">${v.valid ? "Audit chain intact." : `Chain broken at entry ${v.broken_at}.`}</span><span class="hash">${v.entries} entries · head ${esc(v.head || "–")} · ${v.anchor && v.anchor.seq ? `anchored in MLflow at #${v.anchor.seq} (${esc(v.anchor.head)})` : "not anchored yet"}</span></div>
         ${v.reason ? `<p class="p2-note">${esc(v.reason)}</p>` : ""}
         <table class="data">
           <thead><tr><th>#</th><th>When</th><th>Event</th><th>Who</th><th>Details</th><th>Hash</th></tr></thead>
-          <tbody>${g.audit.recent.map((e) => `<tr>
+          <tbody>${g.audit.recent.slice(0, AUDIT_ROWS).map((e) => `<tr>
             <td class="mono">${e.seq}</td><td class="mono">${when(e.ts)}</td><td>${esc(e.event)}</td><td>${esc(e.actor)}<br/><span class="mono" style="color:var(--ink-mute)">${esc(e.role)}</span></td>
             <td class="note" style="margin:0">${esc(summarise(e))}</td><td class="hash">${esc(e.hash.slice(0, 10))}</td></tr>`).join("")}
           </tbody>
         </table>
+        ${g.audit.recent.length > AUDIT_ROWS ? `<p class="note">Showing the latest ${AUDIT_ROWS} of ${v.entries} entries. The full chain is in <a href="/phase3/governance">governance JSON</a>.</p>` : ""}
       </div>`;
   }
+  const AUDIT_ROWS = 8;
 
   function summarise(e) {
     const d = e.details || {};
@@ -643,171 +624,6 @@
       case "paper.generated": return `${d.paper_id}, closest past ${fmt(d.max_past_similarity)}`;
       default: return d.paper_id || JSON.stringify(d).slice(0, 90);
     }
-  }
-
-  /* ── Phase 2 ──────────────────────────────────────── */
-  const P2_COLS = [
-    ["test_accuracy", "Acc."], ["test_f1_macro", "F1"], ["test_f1_micro", "F1 µ"],
-    ["cv_f1_macro_std", "CV std"], ["rvce_accuracy", "RVCE acc."], ["rvce_f1_micro", "RVCE F1 µ"],
-  ];
-
-  async function loadPhase2() {
-    let d;
-    try { d = await api("/phase3/phase2"); } catch (e) { $("#p2-out").innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
-    const versions = d.models.reduce((n, m) => n + m.versions.length, 0);
-    const artOk = d.artifacts.filter((a) => a.ok).length;
-    const preds = Object.values(d.traffic.predictions).reduce((a, b) => a + b, 0);
-    const html = [];
-    html.push(`
-      <dl class="p2-summary">
-        <div><dt>Registered models</dt><dd>${d.registered} / 3 · ${versions} versions</dd></div>
-        <div><dt>Deployment</dt><dd>${esc(d.deployment.strategy)}</dd></div>
-        <div><dt>ML artifacts present</dt><dd>${artOk} / ${d.artifacts.length}</dd></div>
-        <div><dt>Predictions served</dt><dd>${preds}</dd></div>
-      </dl>`);
-    if (!d.registered) {
-      html.push(`<p class="p2-note">The Phase 2 registry in <span class="mono">${esc(d.tracking_uri)}</span> has no difficulty, Bloom's or CT versions yet. Restore it with <span class="mono">python scripts/import_phase2_registry.py</span> (exact registry from the phase2-deployment branch); this section fills in automatically.</p>`);
-    }
-    d.models.forEach((m) => {
-      const cols = P2_COLS.filter(([k]) => m.versions.some((v) => k in v.metrics));
-      html.push(`
-        <article class="p2-model">
-          <div class="p2-model__head">
-            <h3 class="p2-model__name">${esc(m.label)}</h3>
-            <span class="p2-model__meta">${esc(m.registry_name)}</span>
-            ${mark(m.loaded ? "ok" : "idle", m.loaded ? "Loaded" : "Not loaded")}
-            <span class="p2-model__meta">serving ${esc(m.serving || "–")}${m.canary ? ` · canary ${esc(m.canary)}` : ""}</span>
-          </div>
-          <div class="p2-grid">
-            <div>${m.versions.length ? `
-              <div class="table-scroll"><table class="data">
-                <thead><tr><th>Ver.</th><th>Stage</th><th>Phase · run</th><th>Model</th>${cols.map(([, l]) => `<th class="num">${l}</th>`).join("")}<th>Data</th></tr></thead>
-                <tbody>${m.versions.map((v) => `<tr>
-                  <td class="mono">v${v.version}</td>
-                  <td><span class="pill ${v.stage === "Production" ? "pill--Production" : v.stage === "Archived" ? "pill--Archived" : ""}">${esc(v.stage)}</span></td>
-                  <td>${esc(v.phase || "")}<span class="aliases">${esc(v.run_name || "–")} · ${(v.aliases || []).map((a) => `@${esc(a)}`).join(" ")}</span></td>
-                  <td class="mono">${esc(v.model_type || "–")}</td>
-                  ${cols.map(([k]) => `<td class="num">${k in v.metrics ? fmt(v.metrics[k], 3) : "–"}</td>`).join("")}
-                  <td class="mono">${esc(v.data_hash || "–")}</td></tr>`).join("")}
-                </tbody>
-              </table></div>` : `<p class="empty">No registered versions.</p>`}
-            </div>
-            <div class="p2-gates">
-              <h3 class="h3">Six quality gates · Staging candidate</h3>
-              ${!m.gates ? `<p class="note">No Staging candidate to evaluate.</p>`
-                : m.gates.error ? `<p class="note">${esc(m.gates.error)}</p>`
-                : `<p class="note">v${esc(m.gates.candidate)} against Production v${esc(m.gates.production ?? "–")}: <strong>${m.gates.passed ? "promotion allowed" : "promotion blocked"}</strong></p>
-                   <div class="gate-list">${m.gates.checks.map((c) => `<div class="gate">${mark(c.passed ? "ok" : "fail", c.passed ? "Pass" : "Fail")}<div>${esc(c.gate.replaceAll("_", " "))}<small>${esc(c.rule)}</small></div></div>`).join("")}</div>`}
-            </div>
-          </div>
-        </article>`);
-    });
-
-    html.push(proofBlock(d.proof || {}));
-    html.push(alignBlock(d));
-
-    const ratio = d.deployment.canary_ratio;
-    html.push(`
-      <form class="deploy" id="canary-form">
-        <div><div class="h3" style="margin-bottom:8px">Deployment strategy</div><div class="deploy__state">${esc(d.deployment.strategy)}</div>
-          ${ratio > 0 && !d.deployment.canary_available ? `<p class="note" style="max-width:34ch">No Staging model files are loaded, so every request still goes to Production.</p>` : ""}</div>
-        <label class="field" style="flex:1 1 280px">
-          <span>Canary share to Staging <output id="canary-out">${pct(ratio)}</output></span>
-          <input type="range" id="canary" min="0" max="1" step="0.05" value="${ratio}" />
-        </label>
-        <button class="btn" type="submit">Apply canary</button>
-        <button class="btn btn--ghost" type="button" id="reload-models">Reload from registry</button>
-      </form>
-      <div class="split">
-        <div>
-          <h3 class="h3">The 11 ML artifacts</h3>
-          <ol class="artifacts">${d.artifacts.map((a) => `<li><b>${String(a.number).padStart(2, "0")}</b><span>${esc(a.name)}</span><div>${mark(a.ok ? "ok" : "fail", a.ok ? "Present" : "Missing")}<small>${esc(a.detail || a.location || "")}</small></div></li>`).join("")}</ol>
-        </div>
-        <div>
-          <h3 class="h3">Traffic exported to Prometheus</h3>
-          ${traffic(d.traffic)}
-          <h3 class="h3" style="margin-top:32px">MLflow experiments · Phase 1-3</h3>
-          ${d.experiments.length ? `<table class="data"><tbody>${d.experiments.map((e) => `<tr><td>${esc(e.name)}</td><td class="mono">${esc(e.phase || "")}</td><td class="num">${e.runs} runs</td></tr>`).join("")}</tbody></table>` : `<p class="note">No Phase 1/2 experiments in this MLflow store yet.</p>`}
-          <h3 class="h3" style="margin-top:32px">Honest evaluation · Phase 2 report (de-duplicated data)</h3>
-          <table class="data"><thead><tr><th>Model</th><th>In-domain</th><th>RVCE held-out</th><th>Baseline</th></tr></thead>
-            <tbody>${d.reported.map((r) => `<tr><td>${esc(r.model)}</td><td>${esc(r.in_domain)}</td><td>${esc(r.rvce)}</td><td class="num">${esc(r.baseline)}</td></tr>`).join("")}</tbody></table>
-        </div>
-      </div>`);
-    $("#p2-out").innerHTML = html.join("");
-
-    $("#canary").addEventListener("input", (e) => { $("#canary-out").textContent = pct(+e.target.value); });
-    $("#canary-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const r = await post(`/deploy/canary?ratio=${encodeURIComponent($("#canary").value)}`);
-      toast(r.message);
-      loadPhase2();
-    });
-    $("#reload-models").addEventListener("click", async () => {
-      await busy($("#reload-models"), "Reloading…", () => post("/models/reload"));
-      toast("Phase 2 models reloaded from the registry.");
-      loadPhase2();
-    });
-  }
-
-
-  function proofBlock(p) {
-    if (!Object.keys(p).length) return "";
-    const rows = [];
-    if (p.cicd) {
-      const t = p.cicd.tests;
-      rows.push(["CI/CD", t.tests_failed === 0, `${t.tests_passed}/${t.total_tests_collected} tests passed (${esc(t.test_runner)}) · ruff ${esc(p.cicd.lint.ruff_linter)} · black ${esc(p.cicd.lint.black_formatter)}`]);
-    }
-    if (p.data_validation) {
-      const r = p.data_validation.remediation;
-      rows.push(["Data validation", true, `${esc(p.data_validation.dataset)}: raw ${p.data_validation.raw} checks, cleaned ${p.data_validation.cleaned} · ${r.rows_before} → ${r.rows_after} rows`]);
-    }
-    if (p.quality_gates) {
-      Object.entries(p.quality_gates.decisions).forEach(([k, g]) =>
-        rows.push([`Gates · ${k}`, g.passed === g.total, `v${g.candidate} vs Production v${g.production}: ${g.passed}/${g.total} gates · ${esc(g.decision)}`]));
-    }
-    if (p.inference_audit) {
-      const e = Object.entries(p.inference_audit);
-      rows.push(["FastAPI audit", e.every(([, c]) => c === 200), e.map(([k, c]) => `${esc(k)} ${c}`).join(" · ")]);
-    }
-    if (p.artifacts_manifest) {
-      const a = p.artifacts_manifest;
-      rows.push(["11 artifacts", a.all_verified, `${a.artifacts_verified}/${a.total_artifacts_required} verified · ${esc(a.compliance_status)}`]);
-    }
-    return `
-      <div class="gov-block" style="margin-top:48px">
-        <h3 class="h3">Phase 2 proof reports · reports/phase2/ (from phase2-deployment${p.registry_export ? `, exported ${esc(p.registry_export.generated_at.slice(0, 10))}` : ""})</h3>
-        ${rows.map(([n, ok, ev]) => `<div class="gate">${mark(ok ? "ok" : "fail", ok ? "Pass" : "Fail")}<div>${esc(n)}<small>${ev}</small></div></div>`).join("")}
-      </div>`;
-  }
-
-  function alignBlock(d) {
-    const p3 = (d.phase3 || {});
-    const rows = [
-      ["Model registry", "3 models · v1 Production, v2 Staging, aliases phase1/phase2", `adds ${esc(p3.model || "questioncraft_cie_bloom_classifier")} (v1-v${p3.versions || "?"}) in the same mlflow.db`],
-      ["Bloom's level", "General Bloom's classifier on benchmark data", "CIE Bloom's verifier trained on BT printed on RVCE papers; checks every generated question"],
-      ["Quality gates", "6 gates: accuracy, F1, no regression, CV stability, data hash, sample size", "Same idea on a fixed golden set; refuses v4 trained on unreviewed labels"],
-      ["Deployment", "Blue-green and canary via /deploy/canary and /models/reload", "Gated promotion, rollback to the last served version, model-card per version"],
-      ["Observability", "Requests, latency, predictions, models loaded in Prometheus and Grafana", "Drift share, domain AUC, drift alarm, window accuracy as new gauges and panels"],
-      ["Data checks", "8 rule-based validation checks before training", "KS, PSI, χ² and classifier two-sample tests on live traffic"],
-      ["Evidence", "11 ML artifacts, CI/CD report, FastAPI audit", "Hash-chained audit trail, governance checks, approved CIE paper"],
-    ];
-    return `
-      <div class="gov-block">
-        <h3 class="h3">How Phase 3 builds on Phase 2</h3>
-        <table class="data"><thead><tr><th>Area</th><th>Phase 2</th><th>Phase 3</th></tr></thead>
-          <tbody>${rows.map(([a, b, c]) => `<tr><td><strong>${a}</strong></td><td>${b}</td><td>${c}</td></tr>`).join("")}</tbody></table>
-      </div>`;
-  }
-
-  function traffic(t) {
-    const preds = Object.entries(t.predictions);
-    const reqs = Object.entries(t.requests).filter(([k]) => !k.startsWith("/static")).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const rows = (list) => {
-      const max = Math.max(1, ...list.map(([, v]) => v));
-      return list.map(([k, v]) => `<div class="tbar"><span class="mono">${esc(k)}</span><div class="bar"><span style="width:${(v / max) * 100}%"></span></div><span class="num">${v}</span></div>`).join("");
-    };
-    return `${preds.length ? rows(preds) : `<p class="note">No Phase 2 predictions yet. Send one with POST /predict.</p>`}
-      <div style="margin-top:16px">${rows(reqs)}</div>`;
   }
 
   /* ── Sign-in ───────────────────────────────────────── */
@@ -865,7 +681,7 @@
   async function refreshAll() {
     const o = await loadOverview().catch((e) => { toast(e.message); return null; });
     if (!o || !o.production) return;
-    await Promise.allSettled([loadVersions(), loadDriftHistory(), loadLatestPaper(), loadPhase2()]);
+    await Promise.allSettled([loadVersions(), loadDriftHistory(), loadLatestPaper()]);
     const latest = await api("/phase3/drift/latest").catch(() => null);
     if (latest && latest.features) renderDrift(latest);
     loadGovernance();

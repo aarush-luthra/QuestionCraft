@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=3.10" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=3.12" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -18,8 +18,6 @@
     <div class="mast__inner">
       <a class="wordmark" href="#top">Question<em>Craft</em></a>
       <nav class="mast__nav" aria-label="Sections">
-        <a href="#pipeline">Pipeline</a>
-        <a href="#phase2">Phase 2</a>
         <a href="#drift">Drift</a>
         <a href="#versions">Versions</a>
         <a href="#paper">Paper</a>
@@ -49,34 +47,10 @@
       </div>
     </section>
 
-    <!-- 01 PIPELINE -->
-    <section class="chapter" id="pipeline">
-      <header class="chapter__head">
-        <span class="chapter__no">01</span>
-        <div>
-          <h2>The <em>pipeline</em>, end to end</h2>
-          <p class="chapter__sub">Ten stages from transcribed papers to a released test. Each cell reads live state from the API.</p>
-        </div>
-      </header>
-      <ol class="stages" id="stages"></ol>
-    </section>
-
-    <!-- 02 PHASE 2 -->
-    <section class="chapter" id="phase2">
-      <header class="chapter__head">
-        <span class="chapter__no">02</span>
-        <div>
-          <h2>Phase 2, <em>still serving</em></h2>
-          <p class="chapter__sub">The three Phase 2 models (difficulty, Bloom's level, computational thinking) read live from the MLflow registry, with their six quality gates, the blue-green / canary state of the API, the 11 ML artifacts, and the traffic Prometheus scrapes.</p>
-        </div>
-      </header>
-      <div id="p2-out"><p class="empty">Loading Phase 2 registry…</p></div>
-    </section>
-
-    <!-- 03 DRIFT -->
+    <!-- 01 DRIFT -->
     <section class="chapter" id="drift">
       <header class="chapter__head">
-        <span class="chapter__no">03</span>
+        <span class="chapter__no">01</span>
         <div>
           <h2>Induce drift, <em>then catch it</em></h2>
           <p class="chapter__sub">Build a window of 80 questions, replace part of it with drifted traffic, and test it against a reference sample from the data the Production model was built on. Detection never sees the mode name.</p>
@@ -121,10 +95,10 @@
       </div>
     </section>
 
-    <!-- 04 VERSIONS -->
+    <!-- 02 VERSIONS -->
     <section class="chapter" id="versions">
       <header class="chapter__head">
-        <span class="chapter__no">04</span>
+        <span class="chapter__no">02</span>
         <div>
           <h2>Versions, and <em>why</em> each exists</h2>
           <p class="chapter__sub">Every retrain registers a new version in the MLflow Model Registry. All versions are scored on the same fixed golden set, so the numbers compare directly.</p>
@@ -151,10 +125,10 @@
       </div>
     </section>
 
-    <!-- 05 PAPER -->
+    <!-- 03 PAPER -->
     <section class="chapter" id="paper">
       <header class="chapter__head">
-        <span class="chapter__no">05</span>
+        <span class="chapter__no">03</span>
         <div>
           <h2>A new CIE or SEE paper, <em>not a reprint</em></h2>
           <p class="chapter__sub">Questions are written from the unit notes, compared with all 118 past AI254TA questions, checked by the Production model, and fitted by an integer program to a CIE test or to either real SEE layout (Part A + Part B with OR choices).</p>
@@ -192,10 +166,10 @@
       </div>
     </section>
 
-    <!-- 06 GOVERNANCE -->
+    <!-- 04 GOVERNANCE -->
     <section class="chapter" id="governance">
       <header class="chapter__head">
-        <span class="chapter__no">06</span>
+        <span class="chapter__no">04</span>
         <div>
           <h2>Governance, <em>matched to risk</em></h2>
           <p class="chapter__sub">Who decides, what is checked, and a record that shows if anyone changed it.</p>
@@ -230,6 +204,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/dashboard.js?v=3.10"></script>
+  <script src="/static/dashboard.js?v=3.12"></script>
 </body>
 </html>
