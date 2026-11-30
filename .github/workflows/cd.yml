@@ -81,7 +81,7 @@ jobs:
         test "$state" = "ready"
         curl -sf http://localhost:8000/dashboard > /dev/null
         curl -s http://localhost:8000/phase3/phase2 | python -c "import json,sys; d=json.load(sys.stdin); assert d['registered'] == 3, d['registered']"
-        curl -s http://localhost:8000/phase3/exams | python -c "import json,sys; assert {'CIE-2','SEE-2023','SEE-2022'} <= {e['key'] for e in json.load(sys.stdin)}"
+        curl -s http://localhost:8000/phase3/exams | python -c "import json,sys; assert {'CIE-1','CIE-2','CIE-3','SEE'} <= {e['key'] for e in json.load(sys.stdin)}"
         # Governance actions refuse anonymous callers
         test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/phase3/versions/1/promote)" = "401"
         echo "Smoke test passed"
