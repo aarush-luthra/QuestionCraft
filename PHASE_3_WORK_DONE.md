@@ -51,19 +51,18 @@ If `HF_SPACE` is unset, CD still publishes the image and skips the Space step. T
 
 ## SEE papers (semester end exam) and syllabus-based questions
 
-The generator now produces **SEE papers in both real AI254TA layouts**, chosen from the dashboard's *Test* menu (with an *Exam session* field) or via `POST /phase3/papers/generate {"exam": "SEE-2023" | "SEE-2022", "session": "..."}`:
+The generator now produces **SEE papers in the real AI254TA layout**, chosen from the dashboard's *Test* menu (with an *Exam session* field) or via `POST /phase3/papers/generate {"exam": "SEE", "session": "..."}`:
 
 | Format | Copied from | Part A | Part B | Columns |
 |---|---|---|---|---|
-| `SEE-2023` | Feb/Mar 2026 paper (2023 batch) | 1.1–1.11 (nine 2-mark + two 1-mark) | Q2 compulsory (10+6); OR pairs 3/4 (6+10), 5/6 (6+6+4 / 8+8), 7/8 (8+8), 9/10 (6+10 / 10+6) | M · CO · BT |
-| `SEE-2022` | Feb/Mar 2025 paper (2022 batch) | 1.1–1.10, all 2-mark | Q2 compulsory (6+10); OR pairs, 16 marks each (10+6 / 8+8) | M · BT · CO |
+| `SEE` | Feb/Mar 2026 paper (2023 batch) | 1.1–1.11 (nine 2-mark + two 1-mark) | Q2 compulsory (10+6); OR pairs 3/4 (6+10), 5/6 (6+6+4 / 8+8), 7/8 (8+8), 9/10 (6+10 / 10+6) | M · CO · BT |
 
 * Each paper keeps its source's header: emblem, question paper reference and USN boxes for 2023; course code, USN and the capitalised college name for 2022. Instruction wording, two-digit marks and OR rows match too. The question-paper ID is a generated `QC-xxxxxx` reference, never a real exam-cell ID.
 * **Units follow the real papers:** Q2 Unit 1, Q3/4 Unit 2, Q5/6 Unit 3, Q7/8 Unit 4, Q9/10 Unit 5, and both questions of an OR pair come from the same unit. Each paper totals 100 answerable marks (164 printed).
 * **New questions from the unit notes:** 132 blueprints (88 Part B, 44 Part A). Units were realigned to the syllabus notes: Unit 2 is ch. 3–4 (key features, developing models), Unit 3 is ch. 5 (preparing for production), Unit 4 is ch. 6–7 (deployment, monitoring), Unit 5 is ch. 8 plus Practical MLOps ch. 6 (governance, cloud logging/monitoring).
 * **Topic families:** at most one question per topic per paper, so Part A never answers a Part B question and OR pairs never repeat a topic.
 * **Governance checks for SEE:** Part A = 20, every Part B question = 16, OR pairs share a unit, no topic asked twice, all of CO1–CO5 covered, plus the usual novelty, Bloom's, reproducibility and approval checks.
-* Samples: `reports/phase3/sample/AI254TA_SEE-2023_generated_paper.pdf` and `AI254TA_SEE-2022_generated_paper.pdf` (drafts, awaiting sign-off).
+* Samples: `reports/phase3/sample/AI254TA_SEE_generated_paper.pdf` (draft, awaiting sign-off).
 
 ## Phase 2 → Phase 3 alignment
 

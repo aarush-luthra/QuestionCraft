@@ -2,7 +2,7 @@
 src/phase3/paper.py
 ===================
 Generates a new AI254TA question paper: a CIE test (50 marks) or an SEE paper (100 marks,
-Part A + Part B with OR choices) in either of the two real SEE layouts.
+Part A + Part B with OR choices) in the real SEE layout.
 
 1. Render every blueprint into candidate questions (blueprints.py).
 2. Novelty filter: TF-IDF cosine against all 118 past AI254TA questions. A candidate
@@ -445,7 +445,7 @@ def _effective_marks(questions: list[dict], layout: dict) -> int:
 
 
 def assemble_see(
-    exam: str = "SEE-2023",
+    exam: str = "SEE",
     seed: int | None = None,
     exam_date: str | None = None,
     session: str | None = None,
@@ -621,7 +621,6 @@ def assemble_see(
     session = session or fmt["session_default"]
     created_tag = hashlib.md5(f"{exam}{seed}{session}".encode()).hexdigest()[:6].upper()
     header = {
-        "style": fmt["style"],
         "institution": "RV College of Engineering",
         "department": "Artificial Intelligence and Machine Learning",
         "course_title": "Machine Learning Operations",
@@ -637,8 +636,7 @@ def assemble_see(
         "instructions": [
             "Answer all questions from Part A. Part A questions should be answered in first "
             "three pages of the answer book only.",
-            ("Answer Five" if fmt["style"] == "2023" else "Answer FIVE")
-            + " full questions from Part B. In Part B question number 2 is compulsory. "
+            "Answer Five full questions from Part B. In Part B question number 2 is compulsory. "
             "Answer any one full question from 3 and 4, 5 and 6, 7 and 8, 9 and 10.",
         ],
     }
@@ -667,5 +665,5 @@ def assemble_see(
         rejected_examples,
         header=header,
         layout=layout,
-        fmt=f"see-{fmt['style']}",
+        fmt="see",
     )

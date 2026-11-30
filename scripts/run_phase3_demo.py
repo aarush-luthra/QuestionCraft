@@ -198,8 +198,8 @@ def main() -> None:
     )
     print(f"\n  paper PDF : {pdf.relative_to(ROOT)}")
 
-    h("OUTPUT · SEE papers in both real layouts (drafts for faculty review)")
-    for see_exam in ("SEE-2023", "SEE-2022"):
+    h("OUTPUT · SEE paper (draft for faculty review)")
+    for see_exam in ("SEE",):
         sp = paper.assemble(see_exam, seed=args.seed)
         sa = sp["analytics"]
         spdf = out / f"AI254TA_{see_exam}_generated_paper.pdf"

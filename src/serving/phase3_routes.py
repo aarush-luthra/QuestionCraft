@@ -583,7 +583,7 @@ def generate(body: PaperRequest, request: Request):
 
 @router.get("/exams")
 def exams():
-    """Every paper format the generator can produce (CIE tests and both SEE layouts)."""
+    """Every paper format the generator can produce (CIE 1-3 and the SEE)."""
     from src.phase3.corpus import load_config
 
     cfg = load_config()
