@@ -122,3 +122,12 @@ see:
         - {num: 8, unit: 4, marks: [8, 8]}
         - {num: 9, unit: 5, marks: [6, 10]}
         - {num: 10, unit: 5, marks: [10, 6]}
+
+# ── Fairness (GOV-09) ────────────────────────────────────────────────────────
+# Students should face equally demanding choices, and the model should not be
+# markedly less accurate on one kind of question than another.
+fairness:
+  max_or_bt_gap: 0.5        # SEE OR pair: marks-weighted mean BT of the two options may differ by at most this
+  max_accuracy_gap: 0.10    # Production model: largest accuracy gap allowed between question groups
+  min_group_size: 10        # groups smaller than this are reported but not judged
+

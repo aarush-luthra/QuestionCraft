@@ -592,3 +592,74 @@ def test_cie_marks_are_balanced_across_course_outcomes(empty_paper_store, units)
         ]
         assert set(marks) == {f"CO{u}" for u in units}
         assert all(abs(m - share) <= 4 for m in marks.values()), marks
+
+
+# ── Fairness (GOV-09) and policy sources ─────────────────────────────────────
+
+
+@pytest.mark.parametrize("seed", [1, 42, 77])
+def test_see_or_choices_are_equally_demanding(phase3_env, seed):
+    from src.phase3 import governance, paper
+    from src.phase3.corpus import load_config
+
+    max_gap = load_config()["fairness"]["max_or_bt_gap"]
+    p = paper.assemble("SEE", seed=seed)
+
+    def mean_bt(m):
+        sub = [q for q in p["questions"] if q.get("main") == m]
+        return sum(q["bt"] * q["marks"] for q in sub) / sum(q["marks"] for q in sub)
+
+    for a, b in p["layout"]["or_pairs"]:
+        assert abs(mean_bt(a) - mean_bt(b)) <= max_gap + 1e-9, (a, b)
+    check = {c["check"]: c for c in governance.paper_checks(p)}["OR choices equally demanding"]
+    assert check["passed"] and check["blocking"]
+
+
+def test_or_parity_check_catches_an_unequal_pair(phase3_env):
+    from src.phase3 import governance, paper
+
+    p = paper.assemble("SEE", seed=5)
+    for q in p["questions"]:
+        if q.get("main") == 3:
+            q["bt"] = 1
+        elif q.get("main") == 4:
+            q["bt"] = 5
+    check = {c["check"]: c for c in governance.paper_checks(p)}["OR choices equally demanding"]
+    assert not check["passed"]
+
+
+def test_fairness_report_compares_question_groups(phase3_env):
+    from src.phase3 import governance
+
+    r = governance.fairness_report()
+    assert r["version"] is not None
+    names = {g["grouping"] for g in r["groups"]}
+    assert names == {"Question length", "Exam type", "Paper batch"}
+    for g in r["groups"]:
+        accs = [x["accuracy"] for x in g["groups"]]
+        assert all(0 <= a <= 1 for a in accs)
+        assert g["passed"] == (g["gap"] <= r["max_gap"])
+
+
+def test_every_policy_cites_a_source(phase3_env):
+    from src.phase3 import governance
+
+    ov = governance.overview()
+    assert {p["id"] for p in ov["policies"]} >= {"GOV-09"}
+    for p in ov["policies"]:
+        assert p["sources"], p["id"]
+        for s in p["sources"]:
+            assert s["doc"] and s["clause"]
+            assert s["url"] is None or s["url"].startswith("https://")
+    assert ov["risk_tier"]["source"]["clause"] == "Annex III, point 3(b)"
+    assert len(ov["template"]) == 8
+
+
+def test_overview_lists_phase_1_to_3(phase3_env):
+    from fastapi.testclient import TestClient
+
+    from src.serving.app import app
+
+    o = TestClient(app).get("/phase3/overview").json()
+    assert [p["phase"] for p in o["phases"]] == ["Phase 1", "Phase 2", "Phase 3"]
+    assert all(s["name"] and s["metric"] for p in o["phases"] for s in p["steps"])

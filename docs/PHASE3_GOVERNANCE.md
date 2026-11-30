@@ -41,6 +41,33 @@ Governance should match the risk of the use case: too little exposes students an
 | GOV-06 | Tamper-evident audit trail | `audit.py`: each event's SHA-256 covers the previous hash; `verify()` finds the first broken link | Logs that can be edited silently are not evidence. |
 | GOV-07 | Drift response is a decision | `drift.recommend()` maps the drift signature to retrain / fix pipeline / block input / review mix | Retraining on OCR-corrupted or out-of-course text would make the model worse. The demo shows both cases. |
 | GOV-08 | Data minimisation | Corpus is question text only; `paper_checks` scans for e-mail, phone and USN patterns | Nothing is collected that needs consent or protection under the DPDP Act. |
+| GOV-09 | Fairness to students | The SEE solver keeps the two options of every OR pair within 0.5 Bloom's levels of each other (marks-weighted), and `paper_checks` blocks any paper that breaks this. `fairness_report()` compares Production-model accuracy across question length, exam type and paper batch; gaps above 10 points are marked for review | A student's choice of question must not decide how hard their paper is, and a model that is weaker on one kind of question would mislabel exactly those questions. |
+
+## 3a. Where each policy comes from
+
+Each policy is tied to a clause of an official document. Article and subcategory numbers were checked against the publisher's text: EUR-Lex for the EU AI Act and GDPR, NIST's AI Resource Center for the AI RMF, and UNESCO's site for the Recommendation. The dashboard links each citation to its source.
+
+| Policy | Official source |
+|---|---|
+| Risk tier: High | EU AI Act (Regulation (EU) 2024/1689), Annex III point 3(b): AI systems intended to be used to evaluate learning outcomes |
+| GOV-01 Human approval | EU AI Act Art. 14 Human oversight; UNESCO Recommendation on the Ethics of AI (2021): human oversight and determination |
+| GOV-02 Gated promotion | EU AI Act Art. 15 Accuracy, robustness and cybersecurity; NIST AI RMF 1.0, MEASURE function |
+| GOV-03 Academic integrity | Institutional: RVCE examination practice (no reuse of past questions) |
+| GOV-04 Outcome coverage | AICTE Examination Reforms policy (2018): questions mapped to COs and Bloom's levels; NBA outcome-based assessment |
+| GOV-05 Traceability | EU AI Act Art. 11 Technical documentation |
+| GOV-06 Tamper-evident audit trail | EU AI Act Art. 12 Record-keeping |
+| GOV-07 Drift response | EU AI Act Art. 72 Post-market monitoring; NIST AI RMF MANAGE 4.1 (post-deployment monitoring plans) |
+| GOV-08 Data minimisation | GDPR Art. 5(1)(c) Data minimisation; India's DPDP Act, 2023 |
+| GOV-09 Fairness | EU AI Act Art. 10(2)(f) Examination of possible biases; NIST AI RMF MEASURE 2.11 (fairness and bias evaluated and documented); UNESCO: fairness and non-discrimination |
+
+The governance process itself follows the eight-step template in the course text, *Introducing MLOps* (Treveil et al.), chapter 8: classify the use case, set an ethical position, assign responsibilities, set policies, build them into the pipeline, choose central tools, educate, then monitor and refine. The dashboard shows how each step maps to this project.
+
+## 3b. Fairness (GOV-09)
+
+No student data enters the system, so fairness cannot mean comparing outcomes between groups of students. It means two concrete things here:
+
+1. **Equal choices.** In an SEE the student answers one question from each OR pair. If Q5 is an *Analyze* case study and Q6 a *Remember* definition for the same 16 marks, the choice decides how hard the paper is. The SEE integer program now constrains the marks-weighted Bloom's level of the two options to within 0.5 of each other, and the paper check "OR choices equally demanding" blocks release if a paper breaks it. Before this constraint, generated papers had OR gaps of up to 2.6 levels.
+2. **The model treats every kind of question alike.** The Production model's accuracy on the golden set is split by question length, exam type (CIE vs SEE) and paper batch (2022 vs 2023). For v3 the length gap is 4 points, but SEE questions (46%) and 2023-batch questions (46%) trail CIE and 2022 questions by about 14 points. Both are above the 10-point limit and shown as **Review**: the reviewer double-checks Bloom's levels on those questions, and the gap is the target for the next retraining (it matches the temporal drift the monitor detects).
 
 ## 4. Model governance in practice
 

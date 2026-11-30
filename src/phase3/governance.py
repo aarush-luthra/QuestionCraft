@@ -10,6 +10,7 @@ The controls below match that risk level:
   Model control    promotion gates, Staging/Production/Archived lifecycle, rollback
   Output control   policy checks on every paper and mandatory human sign-off
   Privacy          question text only; no student data enters the pipeline
+  Fairness         equally demanding OR choices; model accuracy compared across question groups
   Monitoring       drift alarms are audited and mapped to an action, not auto-retrained
 """
 
@@ -70,47 +71,159 @@ RACI = [
     },
 ]
 
+# Official documents the policies are taken from. Article and subcategory numbers were
+# checked against the publisher's text (EUR-Lex, NIST AIRC, UNESCO).
+EU_AI_ACT = "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+NIST_RMF = "https://doi.org/10.6028/NIST.AI.100-1"
+UNESCO = "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics"
+GDPR = "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+
+FRAMEWORKS = [
+    {
+        "name": "EU AI Act",
+        "full": "Regulation (EU) 2024/1689 (Artificial Intelligence Act)",
+        "used_for": "Risk tier, oversight, logging, documentation, bias examination, monitoring",
+        "url": EU_AI_ACT,
+    },
+    {
+        "name": "NIST AI RMF 1.0",
+        "full": "NIST AI 100-1, AI Risk Management Framework (2023)",
+        "used_for": "Govern / Map / Measure / Manage cycle; fairness measurement",
+        "url": NIST_RMF,
+    },
+    {
+        "name": "UNESCO",
+        "full": "Recommendation on the Ethics of Artificial Intelligence (2021)",
+        "used_for": "Human oversight and determination; fairness and non-discrimination",
+        "url": UNESCO,
+    },
+    {
+        "name": "AICTE",
+        "full": "AICTE Examination Reforms policy (2018)",
+        "used_for": "Mapping questions to course outcomes and Bloom's levels",
+        "url": None,
+    },
+    {
+        "name": "GDPR / DPDP Act",
+        "full": "GDPR Art. 5(1)(c); India's Digital Personal Data Protection Act, 2023",
+        "used_for": "Data minimisation",
+        "url": GDPR,
+    },
+    {
+        "name": "Course text",
+        "full": "Introducing MLOps (Treveil et al.), ch. 8: the eight-step governance template",
+        "used_for": "How the governance process itself is organised",
+        "url": None,
+    },
+]
+
+
+def _src(doc: str, clause: str, url: str | None) -> dict[str, Any]:
+    return {"doc": doc, "clause": clause, "url": url}
+
+
 POLICIES = [
     {
         "id": "GOV-01",
         "name": "Human approval before release",
         "why": "A generated paper is a draft. Only a course coordinator can release it, and the decision is logged.",
+        "sources": [
+            _src("EU AI Act", "Art. 14 Human oversight", EU_AI_ACT),
+            _src("UNESCO", "Human oversight and determination", UNESCO),
+        ],
     },
     {
         "id": "GOV-02",
         "name": "Gated promotion",
         "why": "A model version reaches Production only if it beats the floors and does not regress against the current Production version on the same golden set.",
+        "sources": [
+            _src("EU AI Act", "Art. 15 Accuracy, robustness and cybersecurity", EU_AI_ACT),
+            _src("NIST AI RMF", "MEASURE function", NIST_RMF),
+        ],
     },
     {
         "id": "GOV-03",
         "name": "Academic integrity",
         "why": "No released question may sit within the novelty threshold of any past AI254TA question.",
+        "sources": [
+            _src("Institutional", "RVCE examination practice: no reuse of past questions", None)
+        ],
     },
     {
         "id": "GOV-04",
         "name": "Outcome coverage",
         "why": "Course outcomes assigned to a CIE test share its marks about equally, with at least half the marks at Apply level or above.",
+        "sources": [
+            _src("AICTE", "Examination Reforms: map questions to COs and Bloom's levels", None),
+            _src("NBA", "Outcome-based assessment: every CO assessed", None),
+        ],
     },
     {
         "id": "GOV-05",
         "name": "Traceability",
         "why": "Every paper records its seed, model version, blueprint hash and avoided papers, so it can be regenerated exactly.",
+        "sources": [_src("EU AI Act", "Art. 11 Technical documentation", EU_AI_ACT)],
     },
     {
         "id": "GOV-06",
         "name": "Tamper-evident audit trail",
         "why": "Each governance event is chained to the previous one with SHA-256, so edits to history are detectable.",
+        "sources": [_src("EU AI Act", "Art. 12 Record-keeping", EU_AI_ACT)],
     },
     {
         "id": "GOV-07",
         "name": "Drift response is a decision, not a reflex",
         "why": "Alarms map to an action (retrain, fix the pipeline, block input). Retraining on corrupted or out-of-scope data is not allowed.",
+        "sources": [
+            _src("EU AI Act", "Art. 72 Post-market monitoring", EU_AI_ACT),
+            _src("NIST AI RMF", "MANAGE 4.1 Post-deployment monitoring plans", NIST_RMF),
+        ],
     },
     {
         "id": "GOV-08",
         "name": "Data minimisation",
         "why": "Only question text and paper metadata are processed. No student or faculty personal data is stored.",
+        "sources": [
+            _src("GDPR", "Art. 5(1)(c) Data minimisation", GDPR),
+            _src("DPDP Act 2023", "Personal data limited to what the purpose needs", None),
+        ],
     },
+    {
+        "id": "GOV-09",
+        "name": "Fairness to students",
+        "why": "The two options of every OR choice are equally demanding, and the model's accuracy is compared across question groups so a weaker group is caught before it skews a paper.",
+        "sources": [
+            _src("EU AI Act", "Art. 10(2)(f) Examination of possible biases", EU_AI_ACT),
+            _src(
+                "NIST AI RMF", "MEASURE 2.11 Fairness and bias evaluated and documented", NIST_RMF
+            ),
+            _src("UNESCO", "Fairness and non-discrimination", UNESCO),
+        ],
+    },
+]
+
+# Introducing MLOps (course text), ch. 8: the eight-step template, mapped to this project.
+TEMPLATE = [
+    (
+        "Understand and classify the use case",
+        "High-risk tier: AI that evaluates learning outcomes (EU AI Act Annex III 3(b))",
+    ),
+    ("Establish an ethical position", "GOV-01 human sign-off, GOV-09 fairness to students"),
+    ("Establish responsibilities", "RACI: the course coordinator is accountable for every release"),
+    ("Determine governance policies", "GOV-01 to GOV-09, each tied to an official source"),
+    (
+        "Integrate policies into the MLOps process",
+        "Promotion gates, paper checks and the OR-parity constraint run inside the pipeline",
+    ),
+    (
+        "Select tools for centralised governance",
+        "MLflow registry and tags, hash-chained audit log anchored in MLflow",
+    ),
+    ("Engage and educate", "Model cards and the paper's examiner annex explain each decision"),
+    (
+        "Monitor and refine",
+        "Drift checks map to actions; fairness gaps are re-measured on every version",
+    ),
 ]
 
 _PII = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\b[6-9]\d{9}\b|\b1RV\d{2}[A-Z]{2}\d{3}\b", re.I)
@@ -243,6 +356,13 @@ def _see_structure_checks(paper: dict[str, Any]) -> list[tuple]:
     bad_mains = [m for m, v in per_main.items() if v != 16]
     pairs_ok = all(unit_of.get(a, set()) == unit_of.get(b, set()) for a, b in layout["or_pairs"])
     families = [q.get("family") or q["blueprint"] for q in qs]
+    max_gap = load_config()["fairness"]["max_or_bt_gap"]
+
+    def mean_bt(m: int) -> float:
+        sub = [q for q in qs if q.get("main") == m]
+        return sum(q["bt"] * q["marks"] for q in sub) / max(1, sum(q["marks"] for q in sub))
+
+    gaps = [(a, b, mean_bt(a), mean_bt(b)) for a, b in layout["or_pairs"]]
     return [
         (
             "Part A = 20 marks",
@@ -269,6 +389,13 @@ def _see_structure_checks(paper: dict[str, Any]) -> list[tuple]:
             len(families) == len(set(families)),
             True,
             f"{len(set(families))} distinct topics across {len(qs)} questions",
+        ),
+        (
+            "OR choices equally demanding",
+            all(abs(x - y) <= max_gap + 1e-9 for _, _, x, y in gaps),
+            True,
+            " · ".join(f"Q{a} {x:.1f} vs Q{b} {y:.1f}" for a, b, x, y in gaps)
+            + f" (mean BT, gap ≤ {max_gap})",
         ),
     ]
 
@@ -312,6 +439,47 @@ def model_checks() -> dict[str, Any]:
         },
     ]
     return {"production": prod["version"], "checks": checks, "model_card": card}
+
+
+GROUPINGS = [
+    ("Question length", lambda r: "Short (≤ 4 marks)" if r["marks"] <= 4 else "Long (> 4 marks)"),
+    ("Exam type", lambda r: "SEE" if "SEE" in r["exam"] else "CIE"),
+    ("Paper batch", lambda r: f"{r['batch']} batch"),
+]
+
+
+def fairness_report() -> dict[str, Any]:
+    """Production-model accuracy on the golden set, split by question group (GOV-09).
+
+    No student data exists here, so fairness means the model treats every kind of
+    question alike: a group it is clearly worse on would push wrong Bloom's levels
+    onto exactly those questions.
+    """
+    cfg = load_config()["fairness"]
+    try:
+        model, version = versioning.production_model()
+    except Exception:
+        return {"version": None, "groups": []}
+    from src.phase3.bloom_model import golden_split
+
+    _, golden = golden_split()
+    pred = model.predict([r["question"] for r in golden])
+    out = []
+    for name, key in GROUPINGS:
+        acc: dict[str, list[int]] = {}
+        for r, p in zip(golden, pred):
+            a = acc.setdefault(key(r), [0, 0])
+            a[0] += int(p == r["blooms_level"])
+            a[1] += 1
+        rows = [
+            {"group": g, "n": n, "accuracy": round(c / n, 3)} for g, (c, n) in sorted(acc.items())
+        ]
+        judged = [x["accuracy"] for x in rows if x["n"] >= cfg["min_group_size"]]
+        gap = round(max(judged) - min(judged), 3) if len(judged) > 1 else 0.0
+        out.append(
+            {"grouping": name, "groups": rows, "gap": gap, "passed": gap <= cfg["max_accuracy_gap"]}
+        )
+    return {"version": version, "max_gap": cfg["max_accuracy_gap"], "groups": out}
 
 
 def _safe(fn, default):
@@ -399,7 +567,11 @@ def overview() -> dict[str, Any]:
             "reason": "The system shapes how students' learning outcomes are assessed. "
             "Education-assessment AI is listed as high-risk in Annex III of the EU AI Act, "
             "so the controls are set to that tier even though no student data is used.",
+            "source": _src("EU AI Act", "Annex III, point 3(b)", EU_AI_ACT),
         },
+        "frameworks": FRAMEWORKS,
+        "template": [{"step": a, "here": b} for a, b in TEMPLATE],
+        "fairness": _safe(fairness_report, {"version": None, "groups": []}),
         "raci": RACI,
         "policies": POLICIES,
         "model": model_checks(),

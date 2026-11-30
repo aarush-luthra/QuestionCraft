@@ -616,6 +616,18 @@ def assemble_see(
         1000,
     )
 
+    # Fairness: the two options of an OR pair must be about equally demanding, so a
+    # student's choice does not decide how hard their paper is. Both questions carry
+    # 16 marks, so bounding the gap in BT x marks bounds the gap in mean BT level.
+    gap = full["fairness"]["max_or_bt_gap"] * 16
+    for qa, qb in [(3, 4), (5, 6), (7, 8), (9, 10)]:
+        coeffs: dict[int, float] = {}
+        for k, (ci, si) in enumerate(var):
+            if slots[si][1] == "B" and slots[si][2] in (qa, qb):
+                sign = 1 if slots[si][2] == qa else -1
+                coeffs[k] = sign * cands[ci]["bt"] * slots[si][4]
+        add(coeffs, -gap, gap)
+
     thr = cfg["intra_paper_threshold"]
     for a in range(len(cands)):
         for b in range(a + 1, len(cands)):

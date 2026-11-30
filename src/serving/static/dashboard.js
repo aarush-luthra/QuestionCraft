@@ -5,6 +5,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(+x) ? "–" : (+x).toFixed(d));
+  // Small ratios get three decimals so a real change never prints as 0.00 → 0.00.
+  const num = (x) => (x === null || x === undefined ? "–" : Math.abs(+x) < 1 ? (+x).toFixed(3) : (+x).toFixed(2));
   const pct = (x) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
   const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -56,6 +58,27 @@
   });
 
   /* ── Overview / pipeline ──────────────────────────── */
+  function renderPhases(phases) {
+    if (!phases.length) return;
+    let n = 0;
+    $("#phases").innerHTML = phases.map((ph) => `
+      <section class="phase">
+        <header class="phase__head"><span class="phase__tag">${esc(ph.phase)}</span><h3>${esc(ph.title)}</h3></header>
+        <ol class="phase__steps">${ph.steps.map((s) => {
+          n += 1;
+          const inner = `
+            <span class="step__no">${String(n).padStart(2, "0")}</span>
+            <span class="step__body">
+              <span class="step__name">${esc(s.name)}</span>
+              <span class="step__tool">${esc(s.tool)}</span>
+              <span class="step__what">${esc(s.what)}</span>
+              <span class="flag ${s.live ? "flag--on" : ""} step__metric">${esc(s.metric)}</span>
+            </span>`;
+          return `<li class="step">${s.href ? `<a href="${s.href}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
+        }).join("")}</ol>
+      </section>`).join("");
+  }
+
   async function loadOverview() {
     const o = await api("/phase3/overview");
     const p = o.production;
@@ -63,6 +86,7 @@
     $("#led-drift").textContent = o.latest_drift ? `${o.latest_drift.status} · ${o.latest_drift.mode}` : "Not run";
     $("#led-paper").textContent = o.latest_paper ? `${o.latest_paper.exam} · ${o.latest_paper.status}` : "None yet";
     $("#led-audit").textContent = o.audit.valid ? `Intact · ${o.audit.entries}` : `Broken at #${o.audit.broken_at}`;
+    renderPhases(o.phases || []);
 
     const boot = $("#boot");
     if (o.bootstrap.state === "running" || (!p && o.bootstrap.state !== "error")) {
@@ -95,10 +119,14 @@
 
   /* ── Drift ─────────────────────────────────────────── */
   let driftMode = "temporal";
-  let lastDrift = null;
+  let modeOrder = [];
+  let modesReady = Promise.resolve();
+  const modeName = {};
 
   async function loadModes() {
-    const modes = await api("/phase3/drift/modes");
+    const modes = (await api("/phase3/drift/modes")).filter((m) => m.mode !== "live");
+    modeOrder = modes.map((m) => m.mode);
+    modes.forEach((m) => { modeName[m.mode] = m.mode === "none" ? "No drift" : m.label.split(":")[0]; });
     const wrap = $("#drift-modes");
     wrap.innerHTML = modes.map((m) => `<button type="button" role="radio" aria-checked="${m.mode === driftMode}" data-mode="${m.mode}" title="${esc(m.label)}">${esc(m.label.split(":")[0])}</button>`).join("");
     wrap.addEventListener("click", (e) => {
@@ -117,79 +145,52 @@
       mode: driftMode, severity: +$("#severity").value, seed: +$("#drift-seed").value,
     }));
     renderDrift(r);
-    toast(`Drift check: ${r.status}. Logged to MLflow, TensorBoard and the audit trail.`);
+    toast(`Drift check: ${RESULT[r.status] || r.status}. Logged to MLflow, TensorBoard and the audit trail.`);
     loadDriftHistory(); loadOverview(); loadGovernance();
   });
 
-  function renderDrift(r, pick) {
+  function renderDrift(r) {
     if (!r || !r.features) return;
-    lastDrift = r;
     const word = { drift: "Drift detected.", warning: "Something moved.", stable: "Stable." }[r.status];
     const perf = r.performance;
     const sig = [
-      ["Feature drift", pct(r.drift_share), "of features, alarm ≥ 20%", r.signals.feature_drift],
-      ["Domain classifier", fmt(r.domain_auc), "ROC-AUC, alarm ≥ 0.75", r.signals.domain_classifier],
-      ["Prediction mix", `p ${r.prediction.p_value < 0.001 ? "<.001" : fmt(r.prediction.p_value, 3)}`, "χ² on predicted BT, α 0.01", r.signals.prediction_drift],
-      ["Accuracy", perf ? `${pct(perf.window_accuracy)}` : "n/a", perf ? `baseline ${pct(perf.baseline_accuracy)}, alarm −10 pts` : "unlabelled window", r.signals.performance],
+      ["Drift alarm", pct(r.drift_share), "of features drifted, alarm at 20%", r.signals.feature_drift],
+      ["Domain score", fmt(r.domain_auc), "0.5 = same data, alarm at 0.75", r.signals.domain_classifier],
+      ["Accuracy", perf ? pct(perf.window_accuracy) : "n/a", perf ? `was ${pct(perf.baseline_accuracy)}, alarm at −10 pts` : "unlabelled window", r.signals.performance],
     ];
-    const sel = pick || (r.features.find((f) => f.drifted) || r.features[0]).feature;
-    const feat = r.features.find((f) => f.feature === sel);
-    const maxPsi = Math.max(0.4, ...r.features.map((f) => f.psi));
 
     $("#drift-result").innerHTML = `
       <div class="verdict">
         <div>
           <p class="verdict__word">${word}</p>
-          <p class="verdict__meta">${esc(r.mode_label)} · ${r.mode === "live" ? `${r.window_rows} live questions` : `${pct(r.severity)} of ${r.window_rows} questions`} · model v${r.model_version} · reference ${r.reference_rows} rows · ${r.seconds}s</p>
+          <p class="verdict__meta">${esc(r.mode_label)} · ${pct(r.severity)} of ${r.window_rows} questions · model v${r.model_version}</p>
         </div>
         <div class="action">
-          <div class="action__label">Recommended action · ${esc(r.recommendation.action.replace("_", " "))}</div>
+          <div class="action__label">Recommended action · ${esc(actionLabel(r.recommendation.action))}</div>
           <p>${esc(r.recommendation.text)}</p>
           ${r.recommendation.action === "retrain" ? `<div class="btn-row"><a class="btn btn--sm" href="#versions" data-goto-recipe="drift-retrain">Go to retraining</a></div>` : ""}
         </div>
       </div>
       <div class="signals">${sig.map(([n, v, rule, on]) => `
-        <div class="signal ${on ? "is-on" : ""}"><div class="signal__name">${n}${on ? " · alarm" : ""}</div><div class="signal__val">${v}</div><div class="signal__rule">${rule}</div></div>`).join("")}
+        <div class="signal ${on ? "is-on" : ""}"><div class="signal__name">${n}${on ? " · on" : ""}</div><div class="signal__val">${v}</div><div class="signal__rule">${rule}</div></div>`).join("")}
       </div>
-      <div class="grid-2">
-        <div>
-          <h3 class="h3">Per-feature tests · click a row</h3>
-          <table class="data">
-            <thead><tr><th>Feature</th><th class="num">Ref. mean</th><th class="num">Now</th><th class="num">KS p</th><th>PSI</th><th></th></tr></thead>
-            <tbody>${r.features.map((f) => `
-              <tr data-feature="${f.feature}" class="${f.feature === sel ? "is-pick" : ""}">
-                <td>${esc(f.feature.replaceAll("_", " "))}</td>
-                <td class="num">${fmt(f.ref_mean)}</td>
-                <td class="num">${fmt(f.cur_mean)}</td>
-                <td class="num">${f.p_value < 0.001 ? "<.001" : fmt(f.p_value, 3)}</td>
-                <td><div class="bar" title="PSI ${fmt(f.psi, 3)}"><span style="width:${Math.min(100, (f.psi / maxPsi) * 100)}%"></span><i style="left:${(0.2 / maxPsi) * 100}%"></i></div></td>
-                <td>${f.drifted ? mark("fail", "Drift") : ""}</td>
-              </tr>`).join("")}
-            </tbody>
-          </table>
-          <p class="note">Flagged when the KS test is significant after Bonferroni correction and PSI ≥ 0.10. The tick on each bar marks PSI 0.2.</p>
-        </div>
-        <div>
-          <h3 class="h3">${esc(feat.feature.replaceAll("_", " "))} · reference vs window</h3>
-          <div class="chart" id="hist"></div>
-          <div class="legend"><span>Reference</span><span class="is-solid">Window</span></div>
-          <h3 class="h3" style="margin-top:32px">Predicted Bloom's level mix</h3>
-          <div class="chart" id="predmix"></div>
-          <div class="legend"><span>Reference</span><span class="is-solid">Window</span></div>
-          ${r.sample && r.sample.length ? `<h3 class="h3" style="margin-top:32px">What the drifted traffic looks like</h3>
-          <ul class="samples">${r.sample.slice(0, 3).map((s) => `<li><b>${esc(s.source)}</b>${esc(s.question)}</li>`).join("")}</ul>` : ""}
-        </div>
-      </div>`;
+      <h3 class="h3">Feature by feature</h3>
+      <table class="data data--clean data--narrow">
+        <colgroup><col /><col style="width:22%" /><col style="width:22%" /><col style="width:20%" /></colgroup>
+        <thead><tr><th>Feature</th><th class="num">Before</th><th class="num">Now</th><th class="ctr">Drifted</th></tr></thead>
+        <tbody>${r.features.map((f) => `
+          <tr class="${f.drifted ? "is-flag" : ""}"><td>${esc(f.feature.replaceAll("_", " "))}</td><td class="num">${num(f.ref_mean)}</td><td class="num">${num(f.cur_mean)}</td>
+          <td class="ctr">${f.drifted ? `<span class="flag flag--on">Yes</span>` : `<span class="flag">No</span>`}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
 
-    drawPairedBars($("#hist"), feat.histogram.reference, feat.histogram.current,
-      feat.histogram.edges.slice(0, -1).map((e) => fmt(e, Math.abs(e) < 10 ? 2 : 0)));
-    drawPairedBars($("#predmix"), r.prediction.reference, r.prediction.current, r.prediction.classes);
-
-    $("#drift-result").querySelectorAll("tr[data-feature]").forEach((tr) =>
-      tr.addEventListener("click", () => renderDrift(lastDrift, tr.dataset.feature)));
     const go = $("#drift-result [data-goto-recipe]");
     if (go) go.addEventListener("click", () => { $("#recipe").value = go.dataset.gotoRecipe; describeRecipe(); });
   }
+
+  const ACTIONS = { none: "Keep serving", retrain: "Retrain", fix_pipeline: "Fix pipeline", block_input: "Block input", review_mix: "Review mix", investigate: "Investigate", watch: "Watch" };
+  const actionLabel = (a) => ACTIONS[a] || String(a || "").replace("_", " ");
+  const RESULT = { stable: "Stable", drift: "Drift", warning: "Watch" };
 
   function svg(w, h) {
     const s = document.createElementNS(SVGNS, "svg");
@@ -204,61 +205,28 @@
     return e;
   }
 
-  function drawPairedBars(host, ref, cur, labels) {
-    const W = 460, H = 170, pad = { l: 4, r: 4, t: 8, b: 26 };
-    const n = ref.length, max = Math.max(...ref, ...cur, 0.01);
-    const bw = (W - pad.l - pad.r) / n;
-    const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v / max);
-    const s = svg(W, H);
-    s.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: H - pad.b, y2: H - pad.b, stroke: "#141210" }));
-    const every = Math.ceil(n / 6);
-    for (let i = 0; i < n; i++) {
-      const x = pad.l + i * bw;
-      const inner = bw * 0.38;
-      s.appendChild(el("rect", { x: x + bw * 0.1, y: y(ref[i]), width: inner, height: H - pad.b - y(ref[i]), fill: "none", stroke: "#141210", "stroke-width": 1 }));
-      s.appendChild(el("rect", { x: x + bw * 0.1 + inner + 2, y: y(cur[i]), width: inner, height: H - pad.b - y(cur[i]), fill: "#141210" }));
-      if (i % every === 0 || n <= 8) s.appendChild(el("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle" }, labels[i]));
-    }
-    s.setAttribute("aria-label", "Paired bar chart: reference outline bars against current window solid bars");
-    host.replaceChildren(s);
-  }
-
   async function loadDriftHistory() {
-    const h = await api("/phase3/drift/history?limit=30");
-    const host = $("#drift-history-chart");
-    if (!h.length) { host.innerHTML = `<p class="empty">Runs will appear here.</p>`; return; }
-    const W = 560, H = 190, pad = { l: 34, r: 8, t: 12, b: 28 };
-    const s = svg(W, H);
-    const x = (i) => pad.l + (h.length === 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (h.length - 1));
-    const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v);
-    [0, 0.2, 0.5, 1].forEach((v) => {
-      s.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), stroke: v === 0.2 ? "#141210" : "rgba(20,18,16,.14)", "stroke-dasharray": v === 0.2 ? "4 3" : "" }));
-      s.appendChild(el("text", { x: pad.l - 6, y: y(v) + 3, "text-anchor": "end" }, v === 0.2 ? "alarm" : v.toFixed(1)));
-    });
-    const pts = h.map((r, i) => `${x(i)},${y(r.drift_share)}`).join(" ");
-    s.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#141210", "stroke-width": 1.5 }));
-    const auc = h.map((r, i) => `${x(i)},${y(Math.max(0, (r.domain_auc - 0.5) * 2))}`).join(" ");
-    s.appendChild(el("polyline", { points: auc, fill: "none", stroke: "#141210", "stroke-width": 1, "stroke-dasharray": "2 3" }));
-    h.forEach((r, i) => {
-      const c = el("rect", { x: x(i) - 4, y: y(r.drift_share) - 4, width: 8, height: 8, fill: r.status === "stable" ? "#f3ede1" : "#141210", stroke: "#141210" });
-      c.appendChild(el("title", {}, `${r.mode} · ${r.status} · share ${pct(r.drift_share)} · AUC ${fmt(r.domain_auc)}`));
-      s.appendChild(c);
-      if (h.length <= 12) s.appendChild(el("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, r.mode.slice(0, 6)));
-    });
-    host.replaceChildren(s);
-    const lg = document.createElement("div");
-    lg.className = "legend";
-    lg.innerHTML = `<span class="is-solid">Drift share (filled = alarm or watch)</span><span>Dashed: domain AUC, rescaled</span>`;
-    host.appendChild(lg);
+    await modesReady.catch(() => {});
+    const h = await api("/phase3/drift/history?limit=500");
+    const host = $("#drift-summary");
+    const latest = {};
+    h.forEach((r) => { if (r.mode !== "live") latest[r.mode] = r; });
+    const rows = modeOrder.filter((m) => latest[m]).map((m) => latest[m]);
+    if (!rows.length) { host.innerHTML = `<p class="empty">Run a scenario above and its result appears here.</p>`; return; }
+    host.innerHTML = `
+      <table class="data data--clean">
+        <thead><tr><th>Scenario</th><th>Result</th><th class="num">Features drifted</th><th class="num">Domain score</th><th class="num">Accuracy</th><th>Action</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td>${esc(modeName[r.mode] || r.mode)}</td>
+          <td><span class="flag ${r.status === "stable" ? "" : "flag--on"}">${RESULT[r.status] || r.status}</span></td>
+          <td class="num">${pct(r.drift_share)}</td>
+          <td class="num">${fmt(r.domain_auc)}</td>
+          <td class="num">${r.window_accuracy == null ? "–" : pct(r.window_accuracy)}</td>
+          <td>${esc(actionLabel(r.action))}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
   }
 
-  $("#classify-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = $("#classify-text").value.trim() || $("#classify-text").placeholder;
-    const r = await post("/phase3/classify", { question_text: text });
-    $("#classify-out").textContent = `${r.bloom_level} · confidence ${fmt(r.confidence)} · served by v${r.model_version}`;
-    $("#classify-text").value = "";
-  });
 
   /* ── Versions ──────────────────────────────────────── */
   let recipes = [];
@@ -299,19 +267,16 @@
         <div>
           <div class="ver__head"><span class="pill pill--${v.stage}">${v.stage}</span><span class="ver__recipe">${esc(v.tags.recipe || "")}</span>${v.aliases.map((a) => `<span class="mono">@${esc(a)}</span>`).join("")}</div>
           <p class="ver__reason">${esc(v.tags.reason || "")}</p>
-          <div class="ver__meta">
+          <div class="ver__meta" title="${v.metrics.train_rows || "?"} training rows · data ${esc((v.tags.data_hash || "").slice(0, 8))} · parent ${esc(v.tags.parent_version || "none")}">
             <span>F1 ${fmt(v.metrics.golden_f1_macro, 3)}</span>
-            <span>acc ${fmt(v.metrics.golden_accuracy, 3)}</span>
-            <span>${v.metrics.train_rows || "?"} rows</span>
-            <span>data ${esc((v.tags.data_hash || "").slice(0, 8))}</span>
-            <span>parent ${esc(v.tags.parent_version || "–")}</span>
+            <span>accuracy ${fmt(v.metrics.golden_accuracy, 3)}</span>
             <span>${when(v.created)}</span>
           </div>
-        </div>
-        <div class="ver__actions">
-          <button class="btn btn--ghost btn--sm" data-gates="${v.version}">Gates</button>
-          ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}" data-perm="model.promote">Promote</button>` : ""}
-          <button class="btn btn--ghost btn--sm" data-card="${v.version}">Model card</button>
+          <div class="ver__actions">
+            <button class="linkbtn" data-gates="${v.version}">Gates</button>
+            <button class="linkbtn" data-card="${v.version}">Model card</button>
+            ${v.stage === "Staging" ? `<button class="btn btn--sm" data-promote="${v.version}" data-perm="model.promote">Promote</button>` : ""}
+          </div>
         </div>
       </li>`).join("");
 
@@ -571,10 +536,41 @@
     const g = await api("/phase3/governance");
     const paperChecks = lastPaper ? (await api(`/phase3/papers/${encodeURIComponent(lastPaper.paper_id)}`)).checks : null;
     const v = g.audit.verify;
+    const srcLink = (s) => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.doc)}</a>` : esc(s.doc);
+    const fair = g.fairness || { groups: [] };
     $("#gov-out").innerHTML = `
       <div class="risk">
         <div><div class="risk__label">Risk tier</div><div class="risk__level">${esc(g.risk_tier.level)}</div></div>
-        <p>${esc(g.risk_tier.reason)}</p>
+        <div>
+          <p>${esc(g.risk_tier.reason)}</p>
+          ${g.risk_tier.source ? `<p class="risk__src">Source: ${srcLink(g.risk_tier.source)}, ${esc(g.risk_tier.source.clause)}</p>` : ""}
+        </div>
+      </div>
+
+      <h3 class="h3">Policies and where each comes from</h3>
+      <table class="data data--clean policy-table">
+        <colgroup><col style="width:72px" /><col /><col style="width:42%" /></colgroup>
+        <thead><tr><th>ID</th><th>Policy</th><th>Official source</th></tr></thead>
+        <tbody>${g.policies.map((p) => `<tr>
+          <td class="mono">${p.id}</td>
+          <td><strong>${esc(p.name)}</strong><span class="cell-sub">${esc(p.why)}</span></td>
+          <td>${(p.sources || []).map((s) => `<span class="cite">${srcLink(s)} <span>${esc(s.clause)}</span></span>`).join("")}</td></tr>`).join("")}
+        </tbody>
+      </table>
+
+      <div class="gov-block">
+        <h3 class="h3">Fairness · GOV-09</h3>
+        <p class="note">No student data is used, so fairness here means two things: every OR choice in an SEE is equally demanding (built into the paper solver and checked on every paper), and the Production model is about as accurate on every kind of question. Gaps above ${pct(fair.max_gap || 0.1)} are marked for review.</p>
+        ${fair.groups.length ? `<table class="data data--clean">
+          <colgroup><col style="width:22%" /><col /><col style="width:14%" /><col style="width:16%" /></colgroup>
+          <thead><tr><th>Grouping</th><th>Accuracy by group (golden set, v${fair.version})</th><th class="num">Gap</th><th class="ctr">Result</th></tr></thead>
+          <tbody>${fair.groups.map((x) => `<tr>
+            <td>${esc(x.grouping)}</td>
+            <td>${x.groups.map((gr) => `<span class="grp">${esc(gr.group)} <b>${pct(gr.accuracy)}</b> <small>n ${gr.n}</small></span>`).join("")}</td>
+            <td class="num">${pct(x.gap)}</td>
+            <td class="ctr"><span class="flag ${x.passed ? "" : "flag--on"}">${x.passed ? "Pass" : "Review"}</span></td></tr>`).join("")}
+          </tbody>
+        </table>` : `<p class="empty">No Production model yet.</p>`}
       </div>
 
       <div class="gov-block grid-2">
@@ -588,8 +584,19 @@
         </div>
       </div>
 
-      <details class="more"><summary>Policies and why each one exists (${g.policies.length})</summary>
-        <ol class="policies">${g.policies.map((p) => `<li><b>${p.id}</b>${esc(p.name)}<span>${esc(p.why)}</span></li>`).join("")}</ol>
+      <details class="more"><summary>Official documents used (${(g.frameworks || []).length})</summary>
+        <table class="data data--clean">
+          <colgroup><col style="width:22%" /><col /><col style="width:36%" /></colgroup>
+          <thead><tr><th>Source</th><th>Document</th><th>Used for</th></tr></thead>
+          <tbody>${(g.frameworks || []).map((f) => `<tr><td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</td><td>${esc(f.full)}</td><td>${esc(f.used_for)}</td></tr>`).join("")}</tbody>
+        </table>
+      </details>
+      <details class="more"><summary>Course governance template · Introducing MLOps ch. 8 (${(g.template || []).length} steps)</summary>
+        <table class="data data--clean">
+          <colgroup><col style="width:44px" /><col style="width:38%" /><col /></colgroup>
+          <thead><tr><th>#</th><th>Step</th><th>What QuestionCraft does</th></tr></thead>
+          <tbody>${(g.template || []).map((t, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(t.step)}</td><td>${esc(t.here)}</td></tr>`).join("")}</tbody>
+        </table>
       </details>
       <details class="more"><summary>Who decides · RACI (${g.raci.length} activities)</summary>
         <table class="data">
@@ -599,6 +606,7 @@
       </details>
 
       <div class="gov-block">
+        <h3 class="h3">Audit trail</h3>
         <div class="chain"><span class="chain__state">${v.valid ? "Audit chain intact." : `Chain broken at entry ${v.broken_at}.`}</span><span class="hash">${v.entries} entries · head ${esc(v.head || "–")} · ${v.anchor && v.anchor.seq ? `anchored in MLflow at #${v.anchor.seq} (${esc(v.anchor.head)})` : "not anchored yet"}</span></div>
         ${v.reason ? `<p class="p2-note">${esc(v.reason)}</p>` : ""}
         <table class="data">
@@ -690,7 +698,7 @@
   loadServices();
   setInterval(loadServices, 10000);
   loadMe();
-  loadModes();
+  modesReady = loadModes();
   loadRecipes();
   loadExams();
   refreshAll();
