@@ -104,4 +104,35 @@ def recipe_data(data_spec: str, seed: int) -> list[dict]:
                 r["label_source"] = "unreviewed_llm_draft"
             noisy.append(r)
         return noisy
+    if data_spec == "full_pool_plus_drift":
+        return list(pool) + reviewed_drift_rows()
     raise ValueError(f"Unknown data spec: {data_spec}")
+
+
+def reviewed_drift_rows() -> list[dict]:
+    """Drifted questions queued by the last drift check that recommended retraining.
+
+    Rows whose underlying question is in the golden set are dropped, so no version is ever
+    scored on a question it trained on.
+    """
+    import json
+
+    from src.phase3.corpus import state_dir
+
+    f = state_dir() / "drift" / "review_queue.json"
+    if not f.exists():
+        raise ValueError(
+            "No reviewed drift window yet. Run a drift check whose recommended action is "
+            "'retrain' (for example Covariate) first."
+        )
+    _, golden = golden_split()
+    golden_ids = {r["id"] for r in golden}
+    q = json.loads(f.read_text())
+    out, seen = [], set()
+    for r in q["rows"]:
+        key = (r["id"], r["question"])
+        if r["id"] in golden_ids or key in seen:
+            continue
+        seen.add(key)
+        out.append(dict(r, id=f"{r['id']}~{r['drift_style']}", label_source="reviewed_drift"))
+    return out
