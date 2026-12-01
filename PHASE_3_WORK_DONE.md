@@ -141,7 +141,7 @@ The page has five chapters:
 
 1. The pipeline: Phase 1 (data, features, models), Phase 2 (gates, registry, serving, observability and CI/CD) and Phase 3 (drift, versions, papers, governance), each step with its tool and a value read live where the system can report one.
 2. The drift lab: induce a scenario, then read the drift alarm, domain score and accuracy, a feature-by-feature before/now table, and a summary of the latest run of every scenario with its recommended action.
-3. The version lineage, with train / promote / rollback controls, gate results and model cards.
+3. The version lineage, with train / promote / rollback controls, gate results, model cards, a canary before release and a post-release check that recommends rollback on evidence.
 4. The paper generator: CIE 1, CIE 2, CIE 3 or SEE in the RVCE format, PDF export, approve or reject. Novelty evidence and rejected near-repeats fold away under the paper.
 5. Governance: risk tier with its EU AI Act source, every policy with its official source, the fairness report, model and paper checks, the hash-chained audit trail (latest 8 entries), and collapsible document list, course governance template and RACI.
 

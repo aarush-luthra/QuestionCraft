@@ -257,8 +257,76 @@
     loadVersions(); loadOverview(); loadGovernance();
   });
 
+  /* ── Release evidence: canary and post-release check ── */
+  const pp = (x) => (x == null ? "–" : `${(x * 100).toFixed(1)}%`);
+  const signed = (x, digits = 1) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(x * 100).toFixed(digits)} pts`;
+
+  function renderCanary(st) {
+    const sel = $("#canary-version");
+    const staging = (window.__versions || []).filter((v) => v.stage === "Staging");
+    sel.innerHTML = staging.length ? staging.map((v) => `<option value="${v.version}">v${v.version} · ${esc(v.tags.recipe || "")}</option>`).join("") : `<option value="">No Staging version</option>`;
+    if (st.active) sel.value = String(st.version);
+    const ev = st.last_evaluation;
+    $("#canary-out-panel").innerHTML = `
+      <p class="release__state">${st.active ? `<span class="flag flag--on">Canary running</span> v${st.version} gets ${pct(st.ratio)} of traffic; Production v${st.production} gets the rest.` : `<span class="flag">No canary running</span>`}
+      ${st.live_requests && Object.keys(st.live_requests).length ? `<br/><small class="mono">Live requests served: ${Object.entries(st.live_requests).map(([k, n]) => `${k} ${n}`).join(" · ")}</small>` : ""}</p>
+      ${st.active ? `<button class="btn btn--sm btn--ghost" type="button" id="canary-eval">Send test traffic</button>` : ""}
+      ${ev ? `${st.active ? "" : `<p class="h3" style="margin:var(--s4) 0 0">Last canary result · v${ev.canary_version}</p>`}
+        <table class="data data--clean release__table">
+          <thead><tr><th></th><th class="num">Served</th><th class="num">Acc. on its share</th><th class="num">Acc. on all ${ev.traffic.n}</th><th class="num">F1 on all</th></tr></thead>
+          <tbody>
+            <tr><td>Production v${ev.production_version}</td><td class="num">${ev.split.production.n}</td><td class="num">${pp(ev.split.production.accuracy)}</td><td class="num">${pp(ev.shadow.production.accuracy)}</td><td class="num">${fmt(ev.shadow.production.f1_macro, 3)}</td></tr>
+            <tr><td>Canary v${ev.canary_version}</td><td class="num">${ev.split.canary.n}</td><td class="num">${pp(ev.split.canary.accuracy)}</td><td class="num">${pp(ev.shadow.canary.accuracy)}</td><td class="num">${fmt(ev.shadow.canary.f1_macro, 3)}</td></tr>
+          </tbody>
+        </table>
+        <p class="release__verdict ${ev.verdict === "stop" ? "is-bad" : ""}"><b>${ev.verdict === "stop" ? "Stop the canary." : "Safe to promote."}</b>
+          Canary vs Production on the same ${ev.traffic.n} requests (${esc(ev.traffic.mode)} style): accuracy ${signed(ev.accuracy_delta)}, F1 ${signed(ev.f1_delta)}.
+          ${ev.verdict === "stop" ? "It is worse on new traffic, so it should not get more users." : ""}</p>` : ""}`;
+    const evb = $("#canary-eval");
+    if (evb) evb.addEventListener("click", async () => {
+      const r = await busy(evb, "Sending…", () => post("/phase3/canary/evaluate"));
+      toast(`Canary v${r.canary_version}: ${r.verdict === "stop" ? "stop" : "safe to promote"}.`);
+      loadCanary(); loadGovernance();
+    });
+  }
+  async function loadCanary() { renderCanary(await api("/phase3/canary")); }
+
+  $("#canary-ratio").addEventListener("input", (e) => { $("#canary-out").textContent = pct(+e.target.value); });
+  $("#canary-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const version = +$("#canary-version").value;
+    if (!version) return toast("Train a version first: only a Staging version can be a canary.");
+    await busy($("#canary-start"), "Starting…", () => post("/phase3/canary/start", { version, ratio: +$("#canary-ratio").value }));
+    toast(`Canary started on v${version}.`);
+    loadCanary(); loadGovernance();
+  });
+  $("#canary-stop").addEventListener("click", async () => {
+    await busy($("#canary-stop"), "Stopping…", () => post("/phase3/canary/stop"));
+    loadCanary(); loadGovernance();
+  });
+  $("#release-check").addEventListener("click", async () => {
+    const r = await busy($("#release-check"), "Scoring…", () => post("/phase3/versions/release-check"));
+    const bad = r.verdict === "rollback";
+    $("#release-out").innerHTML = `
+      <table class="data data--clean release__table">
+        <thead><tr><th></th><th class="num">Accuracy</th><th class="num">F1-macro</th></tr></thead>
+        <tbody>
+          <tr><td>Now in Production · v${r.production}</td><td class="num">${pp(r.new.accuracy)}</td><td class="num">${fmt(r.new.f1_macro, 3)}</td></tr>
+          <tr><td>Replaced · v${r.previous}</td><td class="num">${pp(r.old.accuracy)}</td><td class="num">${fmt(r.old.f1_macro, 3)}</td></tr>
+        </tbody>
+      </table>
+      <p class="release__verdict ${bad ? "is-bad" : ""}"><b>${bad ? "Rollback recommended." : `Keep v${r.production}.`}</b>
+        On ${r.traffic.n} new ${esc(r.traffic.mode)}-style questions, v${r.production} answers ${r.changed_predictions} differently from v${r.previous}: ${r.flips.now_wrong} were right and are now wrong, ${r.flips.now_right} were wrong and are now right, ${r.flips.still_wrong} are wrong either way.
+        Accuracy ${signed(-r.accuracy_drop)}, F1 ${signed(-r.f1_drop)} (limits: −${(r.limits.max_accuracy_drop * 100).toFixed(0)} pts accuracy, −${(r.limits.max_f1_drop * 100).toFixed(0)} pts F1).</p>
+      ${bad ? `<p class="note">Use <b>Roll back Production</b> above to restore v${r.previous}. The check is in the audit trail.</p>` : ""}`;
+    toast(bad ? `Rollback recommended: v${r.production} is worse than v${r.previous} on new traffic.` : `v${r.production} holds up on new traffic.`);
+    loadGovernance();
+  });
+
   async function loadVersions() {
     const vs = await api("/phase3/versions");
+    window.__versions = vs;
+    loadCanary();
     const host = $("#lineage");
     if (!vs.length) { host.innerHTML = `<li class="empty">No versions yet.</li>`; return; }
     host.innerHTML = vs.map((v) => `
@@ -628,6 +696,10 @@
       case "model.promoted": return `v${d.version} to Production${d.replaced ? `, v${d.replaced} archived` : ""}`;
       case "model.promotion_refused": return `v${d.version} refused: ${(d.failed || []).join(", ")}`;
       case "model.rolled_back": return `v${d.from} → v${d.to}`;
+      case "canary.started": return `v${d.version} gets ${pct(d.ratio)} of traffic`;
+      case "canary.stopped": return `v${d.version} canary ${d.reason || "stopped"}`;
+      case "canary.evaluated": return `v${d.version} ${pct(d.accuracy)} vs v${d.vs} ${pct(d.production_accuracy)} → ${d.verdict}`;
+      case "release.checked": return `v${d.production} ${pct(d.accuracy)} vs v${d.previous} ${pct(d.previous_accuracy)} → ${d.verdict}`;
       case "drift.alarm": case "drift.warning": return `${d.mode}: share ${pct(d.drift_share)}, AUC ${fmt(d.domain_auc)} → ${d.recommended_action}`;
       case "paper.generated": return `${d.paper_id}, closest past ${fmt(d.max_past_similarity)}`;
       default: return d.paper_id || JSON.stringify(d).slice(0, 90);
