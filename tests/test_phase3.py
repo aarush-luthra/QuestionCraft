@@ -663,3 +663,72 @@ def test_overview_lists_phase_1_to_3(phase3_env):
     o = TestClient(app).get("/phase3/overview").json()
     assert [p["phase"] for p in o["phases"]] == ["Phase 1", "Phase 2", "Phase 3"]
     assert all(s["name"] and s["metric"] for p in o["phases"] for s in p["steps"])
+
+
+# ── Release evidence: drift-reviewed recipe, canary, post-release check ───────
+
+
+def test_drift_reviewed_recipe_trains_on_drifted_questions_but_never_golden(phase3_env):
+    from src.phase3 import drift, versioning
+    from src.phase3.bloom_model import golden_split, recipe_data, reviewed_drift_rows
+    from src.phase3.corpus import data_hash
+
+    drift.run("scenario", 0.6, seed=42)  # recommends retrain, so it queues its rows
+    queued = reviewed_drift_rows()
+    golden_ids = {r["id"] for r in golden_split()[1]}
+    assert queued and not any(r["id"].split("~")[0] in golden_ids for r in queued)
+    base, plus = recipe_data("full_pool", 42), recipe_data("full_pool_plus_drift", 42)
+    assert len(plus) == len(base) + len(queued)
+    assert data_hash(plus) != data_hash(base)
+
+    v = versioning.train_version("drift-reviewed", triggered_by="test")
+    old = versioning.train_version("drift-retrain", triggered_by="test")
+    assert v["tags"]["data_hash"] != old["tags"]["data_hash"]
+    assert v["metrics"]["train_rows"] > old["metrics"]["train_rows"]
+
+
+def test_canary_splits_traffic_and_compares_versions(phase3_env):
+    from fastapi.testclient import TestClient
+
+    from src.phase3 import release, versioning
+    from src.serving.app import app
+
+    staging = next(v for v in versioning.list_versions() if v["stage"] == "Staging")
+    client = TestClient(app)
+    r = client.post("/phase3/canary/start", json={"version": staging["version"], "ratio": 0.2})
+    assert r.status_code == 401  # releasing traffic needs a coordinator or HoD
+
+    release.start_canary(staging["version"], 0.5)
+    served = {
+        client.post("/phase3/classify", json={"question_text": f"Explain drift {i}"}).json()[
+            "served_by"
+        ]
+        for i in range(30)
+    }
+    assert served == {"canary", "production"}
+
+    ev = release.evaluate_canary()
+    assert ev["canary_version"] == staging["version"]
+    assert ev["split"]["canary"]["n"] + ev["split"]["production"]["n"] == ev["traffic"]["n"]
+    assert ev["verdict"] in ("promote", "stop")
+    assert ev["verdict"] == "stop" or ev["accuracy_delta"] >= -0.03
+    assert not release.stop_canary()["active"]
+
+
+def test_release_check_compares_new_production_with_the_one_it_replaced(phase3_env):
+    from src.phase3 import release, versioning
+
+    before = versioning.version_in("Production")["version"]
+    cand = versioning.train_version("drift-reviewed", triggered_by="test")
+    assert versioning.promote(cand["version"])["promoted"]
+
+    r = release.release_check()
+    assert (r["production"], r["previous"]) == (cand["version"], before)
+    worse = (
+        r["accuracy_drop"] > r["limits"]["max_accuracy_drop"]
+        or r["f1_drop"] > r["limits"]["max_f1_drop"]
+    )
+    assert r["verdict"] == ("rollback" if worse else "keep")
+    assert sum(r["flips"].values()) == r["changed_predictions"]
+
+    assert versioning.rollback()["to"] == before

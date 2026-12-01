@@ -462,7 +462,38 @@ def run(mode: str, severity: float = 0.6, seed: int | None = None) -> dict[str, 
         }
     )
     _persist(report)
+    if report["recommendation"]["action"] == "retrain":
+        _queue_for_review(report, window)
     return report
+
+
+def _queue_for_review(report: dict[str, Any], window: list[dict[str, Any]]) -> None:
+    """Keep the drifted questions that carry a printed Bloom's level for the drift-reviewed recipe.
+
+    Standing in for faculty review: each drifted question is a real paper question in a new
+    style, so its printed level is the reviewed label. Golden-set questions are filtered out
+    later, when the recipe builds its training data.
+    """
+    rows = [
+        {k: v for k, v in r.items() if k != "source"} | {"drift_style": r.get("source")}
+        for r in window
+        if r.get("source") not in ("clean", None) and r.get("blooms_level") and r.get("id")
+    ]
+    if not rows:
+        return
+    d = state_dir() / "drift"
+    d.mkdir(exist_ok=True)
+    (d / "review_queue.json").write_text(
+        json.dumps(
+            {
+                "run_id": report["run_id"],
+                "mode": report["mode"],
+                "severity": report["severity"],
+                "rows": rows,
+            },
+            indent=1,
+        )
+    )
 
 
 def _persist(report: dict[str, Any]) -> None:

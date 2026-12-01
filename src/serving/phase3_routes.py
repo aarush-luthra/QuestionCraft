@@ -580,10 +580,10 @@ def overview():
 
 @router.post("/classify")
 def classify(body: ClassifyRequest):
-    from src.phase3 import drift, versioning
+    from src.phase3 import drift, release
 
     _ensure_ready()
-    model, version = versioning.production_model()
+    model, version, arm = release.route()
     proba = model.predict_proba([body.question_text])[0]
     classes = list(model.classes_)
     drift.LIVE_BUFFER.append(body.question_text)
@@ -593,6 +593,7 @@ def classify(body: ClassifyRequest):
         "confidence": round(float(proba[k]), 4),
         "probabilities": {c: round(float(p), 4) for c, p in zip(classes, proba)},
         "model_version": version,
+        "served_by": arm,
     }
 
 
@@ -692,6 +693,62 @@ def rollback(request: Request):
     user = _require(request, "model.rollback")
     with audit.acting_as(user):
         return versioning.rollback(approver=user["role"])
+
+
+# ── Release evidence: canary and post-release check ──────────────────────────
+
+
+class CanaryRequest(BaseModel):
+    version: int
+    ratio: float = Field(0.2, gt=0, le=0.5)
+
+
+@router.get("/canary")
+def canary():
+    from src.phase3 import release
+
+    return release.canary_status()
+
+
+@router.post("/canary/start")
+def canary_start(body: CanaryRequest, request: Request):
+    from src.phase3 import audit, release
+
+    user = _require(request, "model.promote")
+    try:
+        with audit.acting_as(user):
+            return release.start_canary(body.version, body.ratio, by=user["role"])
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/canary/stop")
+def canary_stop(request: Request):
+    from src.phase3 import audit, release
+
+    user = _require(request, "model.promote")
+    with audit.acting_as(user):
+        return release.stop_canary(by=user["role"])
+
+
+@router.post("/canary/evaluate")
+def canary_evaluate():
+    from src.phase3 import release
+
+    try:
+        return release.evaluate_canary()
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/versions/release-check")
+def release_check():
+    from src.phase3 import release
+
+    try:
+        return release.release_check()
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
 
 
 # ── Papers ────────────────────────────────────────────────────────────────────

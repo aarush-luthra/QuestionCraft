@@ -35,6 +35,11 @@ recipes:
     data: "full_pool"
     features: "tfidf+verbs"
     reason: "Feature upgrade. Faculty assign BT mostly by the leading action verb."
+  drift-reviewed:
+    description: "Retrained on the drifted questions themselves: adds the labelled questions from the latest drift window that recommended retraining."
+    data: "full_pool_plus_drift"
+    features: "tfidf+verbs"
+    reason: "Drift alarm: the drifted questions were reviewed and labelled, so the model is retrained on the new style itself."
   unreviewed-labels:
     description: "Full pool with 40% of labels replaced by unreviewed LLM drafts."
     data: "full_pool_noisy_labels"
@@ -48,6 +53,11 @@ gates:
   max_f1_regression: 0.02             # candidate may not lose more than 2 F1 points vs Production
   min_golden_samples: 60
   require_data_hash: true             # training data fingerprint must be recorded
+
+# ── Release evidence (canary and post-release check) ───────────────────────
+release:
+  canary_ratio: 0.2           # share of traffic sent to a Staging canary
+  max_accuracy_drop: 0.03     # on post-release traffic, new may trail old by at most this
 
 # ── Drift monitoring ──────────────────────────────────────────────────────────
 drift:

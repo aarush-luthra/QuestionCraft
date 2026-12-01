@@ -75,6 +75,10 @@ No student data enters the system, so fairness cannot mean comparing outcomes be
 * **Lifecycle.** None → Staging (after training) → Production (only through the gates) → Archived (when replaced). MLflow aliases `champion` and `challenger` mirror Production and Staging.
 * **Artifact integrity.** The registry stores pickles, and unpickling runs code, so each version's `artifact_sha256` tag is checked before the file is loaded. A mismatch refuses the load and writes `model.integrity_failure` to the audit trail.
 * **Rollback.** `rollback()` re-instates the version that most recently served Production, in one step, and logs who did it. Candidates archived after failing their gates are never eligible.
+* **Evidence on new traffic, not only offline.** Gates score a version on the fixed golden set. Two further checks (`src/phase3/release.py`) score it on *post-release traffic*: the golden questions rewritten in the style of the latest drift, which no version has trained on.
+  * **Canary:** the coordinator sends a share of `/phase3/classify` traffic (20% by default) to a Staging version. The evaluation reports each version's accuracy on its own share and on the same full set of requests, and says *stop* if the canary loses more than 3 accuracy points or 2 F1 points.
+  * **Release check:** after a promotion, the new Production version and the one it replaced are scored on the same traffic. Beyond the same limits it recommends a rollback, and it counts how many answers flipped from right to wrong and back. Both checks are written to the audit trail.
+  * In the reference run, *drift-reviewed* had the best golden-set F1 (0.396) yet lost 2.4 F1 points on covariate-style traffic. The canary said stop, and after a forced promotion the release check recommended the rollback. Offline gates alone would have let it through.
 * **Honest metrics.** All versions are scored on the same fixed golden set (25%, stratified, seed 42), which none of them trains on.
 
 ## 5. Monitoring governance

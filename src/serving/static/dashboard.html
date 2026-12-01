@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=3.16" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=3.19" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -124,6 +124,30 @@
           <div id="gate-panel"></div>
         </aside>
       </div>
+
+      <div class="release" id="release">
+        <h3 class="h3">Release evidence</h3>
+        <p class="note">Gates judge a version offline on the golden set. These two checks judge it on new traffic: the golden questions rewritten in the style of the latest drift, which no version has trained on.</p>
+        <div class="release__grid">
+          <section class="release__card">
+            <h4>1 · Canary before release</h4>
+            <p class="note">Send a share of live traffic to a Staging version, and compare both versions on the same requests.</p>
+            <form class="inline-form" id="canary-form">
+              <label class="field"><span>Staging version</span><select id="canary-version"></select></label>
+              <label class="field field--narrow"><span>Share <output id="canary-out">20%</output></span><input type="range" id="canary-ratio" min="0.05" max="0.5" step="0.05" value="0.2" /></label>
+              <button class="btn btn--sm" type="submit" id="canary-start" data-perm="model.promote">Start canary</button>
+              <button class="btn btn--sm btn--ghost" type="button" id="canary-stop" data-perm="model.promote">Stop</button>
+            </form>
+            <div id="canary-out-panel"></div>
+          </section>
+          <section class="release__card">
+            <h4>2 · Check after release</h4>
+            <p class="note">Score the Production version and the one it replaced on the same new traffic. A clear drop is the evidence for a rollback.</p>
+            <button class="btn btn--sm" type="button" id="release-check">Check Production on new traffic</button>
+            <div id="release-out"></div>
+          </section>
+        </div>
+      </div>
     </section>
 
     <!-- 04 PAPER -->
@@ -184,9 +208,9 @@
       <p class="wordmark wordmark--foot">Question<em>Craft</em></p>
       <p>Phase 3 · Productionization and deployment · AI254TA MLOps</p>
       <p class="foot__links">
-        <a href="/docs">API reference</a>
-        <a href="/metrics">Prometheus metrics</a>
-        <a href="/phase3/governance">Governance JSON</a>
+        <a href="/docs" target="_blank" rel="noopener">API reference<span aria-hidden="true"> ↗</span></a>
+        <a href="/metrics" target="_blank" rel="noopener">Prometheus metrics<span aria-hidden="true"> ↗</span></a>
+        <a href="/phase3/governance" target="_blank" rel="noopener">Governance JSON<span aria-hidden="true"> ↗</span></a>
       </p>
     </div>
   </footer>
@@ -204,6 +228,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/dashboard.js?v=3.16"></script>
+  <script src="/static/dashboard.js?v=3.19"></script>
 </body>
 </html>
