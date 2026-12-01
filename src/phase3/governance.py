@@ -410,7 +410,12 @@ def model_checks() -> dict[str, Any]:
         {
             "check": "Promotion gates",
             "passed": gates["passed"],
-            "evidence": f"{sum(c['passed'] for c in gates['checks'])}/{len(gates['checks'])} passed",
+            "evidence": f"{sum(c['passed'] for c in gates['checks'])}/{len(gates['checks'])} passed"
+            + (
+                " (the 5th gate, no regression vs Production, applies to candidates only)"
+                if len(gates["checks"]) == 4
+                else ""
+            ),
         },
         {
             "check": "Model card published",
